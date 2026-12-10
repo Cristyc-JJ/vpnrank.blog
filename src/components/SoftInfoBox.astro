@@ -1,0 +1,13 @@
+---
+interface Props {
+  tone?: 'blue' | 'mint' | 'violet' | 'pink';
+  title?: string;
+}
+const { tone = 'blue', title } = Astro.props;
+---
+<div class={`soft-box-${tone}`} style="margin:14px 0;">
+  {title && <div style="font-weight:800;font-size:14.5px;color:var(--ink);margin-bottom:6px;">{title}</div>}
+  <div style="font-size:14px;color:var(--ink-secondary);line-height:1.72;">
+    <slot />
+  </div>
+</div>

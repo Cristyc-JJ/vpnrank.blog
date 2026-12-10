@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+---
+<BaseLayout
+  title="关于我们：VPNRank（VPN排行榜）定位、核验原则与品牌管理｜VPNRank"
+  description="了解VPNRank（vpnrank.blog）的建站定位、12家品牌数据库核验标准、不虚构测速与评分的编辑原则以及联系方式。"
+  canonicalPath="/about/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '关于我们', href: '/about/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="card prose" style="max-width:860px;">
+        <h1 style="margin-top:0;">关于 VPNRank（VPN排行榜）</h1>
+        <p><strong>VPNRank（vpnrank.blog）</strong>是面向中文用户的 2026–2027 VPN推荐榜、VPN机场数据库、套餐价格比较与网络技术知识门户。我们的核心目标是把零散、混乱、口径不一的 VPN 机场套餐与网络线路资料结构化，让每位读者都能看懂线路差异、算清每 GB 成本并完成正确的客户端配置。</p>
+        <h2>我们的内容与数据核验原则</h2>
+        <ul>
+          <li><strong>绝不虚构数据</strong>：在没有可复现的真实测速与长期监控样本之前，严禁填写“9.8 分”“99.9% 在线率”“实测 800Mbps”等虚构数字。</li>
+          <li><strong>四级核验状态透明标注</strong>：站内所有品牌价格、流量、协议与优惠码均按 <code>已核实 / 参考资料 / 待核验 / 资料冲突</code> 四级状态管理。</li>
+          <li><strong>严防价格混淆</strong>：明确区分月付实付价、年付月均折算价与一次性不限时总流量包；缺失确切流量数据时拒绝估算每 GB 成本。</li>
+          <li><strong>区分编辑展示位与客观测速</strong>：首页与榜单的品牌排列属于统一编辑展示序列，不冒充独立性能测速名次。</li>
+        </ul>
+        <p>最近全站核验更新日期：{SITE.updatedLabel}。如需提交品牌资料修正或内容纠错，请访问 <a href="/contact/">联系与纠错页面</a>。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

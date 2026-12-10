@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQS } from '@/data/faqs';
+
+const fixFaqs = FAQS.filter((f) => f.category === 'VPN故障排查');
+---
+<BaseLayout
+  title="VPN故障排查指南：断流、DNS异常、TUN失败与晚高峰慢解决手册｜VPNRank"
+  description="系统排查Windows与iPhone使用VPN时的常见故障，涵盖全部节点超时、开启代理后无法上网、DNS污染、TUN模式失败及晚高峰速度下降。"
+  canonicalPath="/troubleshooting/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: 'VPN故障排查', href: '/troubleshooting/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">TROUBLESHOOTING · 排障手册</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">VPN 连接故障排查与网络诊断指南</h1>
+      <p style="margin:0 0 24px;color:var(--ink-secondary);max-width:860px;">
+        遇到节点全部超时、浏览器打不开网页或晚高峰突然卡顿，请按照以下标准化 5 步顺序快速定位原因。
+      </p>
+
+      <div class="grid-3" style="margin-bottom:28px;">
+        <a href="/tutorials/windows-vpn-troubleshooting/" class="card card-hover" style="color:inherit;">
+          <span class="badge badge-cyan" style="margin-bottom:8px;">Windows 专篇</span>
+          <h2 style="margin:0 0 6px;font-size:17px;font-weight:800;">Windows VPN 连接故障排查</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">覆盖系统代理残留、Service Mode 权限、防火墙放行与 DNS 刷新。</p>
+        </a>
+        <a href="/tutorials/vpn-evening-peak-slow-troubleshooting/" class="card card-hover" style="color:inherit;">
+          <span class="badge badge-cyan" style="margin-bottom:8px;">高峰诊断</span>
+          <h2 style="margin:0 0 6px;font-size:17px;font-weight:800;">晚高峰速度慢的原因与排查</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">区分本地宽带出口拥塞、节点过载与协议特征限速的实用排查法。</p>
+        </a>
+        <a href="/tutorials/vpn-latency-packet-loss-jitter/" class="card card-hover" style="color:inherit;">
+          <span class="badge badge-cyan" style="margin-bottom:8px;">指标诊断</span>
+          <h2 style="margin:0 0 6px;font-size:17px;font-weight:800;">节点延迟、丢包与抖动详解</h2>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">用 URL-Test 与真实吞吐测试替代误导性的本地 TCP Ping。</p>
+        </a>
+      </div>
+
+      <h2 class="section-title" style="margin-bottom:14px;">高频故障问答</h2>
+      <div class="faq-list">
+        {fixFaqs.map((f, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>{f.question}</summary>
+            <div class="faq-answer">{f.answer}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

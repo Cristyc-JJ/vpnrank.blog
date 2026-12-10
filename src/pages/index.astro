@@ -1,0 +1,772 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import FeaturedBrandCard from '@/components/FeaturedBrandCard.astro';
+import SoftComparisonTable from '@/components/SoftComparisonTable.astro';
+import PlanFilterWidget from '@/components/PlanFilterWidget.astro';
+import SoftInfoBox from '@/components/SoftInfoBox.astro';
+import FAQAccordion from '@/components/FAQAccordion.astro';
+import UpdateHistory from '@/components/UpdateHistory.astro';
+import { BRANDS, ALL_PLANS, STATUS_LABELS, calcPlanCost } from '@/data/brands';
+import { FAQS } from '@/data/faqs';
+import { SITE } from '@/data/site';
+import { getCollection } from 'astro:content';
+
+const allArticles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const top1 = BRANDS[0];
+const homeFaqs = FAQS.slice(0, 12);
+
+const tocItems = [
+  { id: 'conclusion', label: '01. 2026–2027 VPN推荐结论' },
+  { id: 'top3', label: '02. 重点主推：边缘节点 EdgeNova' },
+  { id: 'brand-table', label: '03. 12家VPN品牌完整比较' },
+  { id: 'vpn-vs-airport', label: '04. VPN、机场、梯子有什么区别' },
+  { id: 'quality-criteria', label: '05. 如何判断VPN服务质量' },
+  { id: 'line-compare', label: '06. IPLC、IEPL、BGP线路对比' },
+  { id: 'protocol-compare', label: '07. VPN协议介绍与对比' },
+  { id: 'free-vs-paid', label: '08. 免费VPN与付费VPN区别' },
+  { id: 'by-demand', label: '09. 按使用需求选择VPN' },
+  { id: 'by-device', label: '10. 按设备与客户端选择' },
+  { id: 'by-budget', label: '11. 按预算选择VPN' },
+  { id: 'plan-prices', label: '12. 12家VPN套餐价格对比' },
+  { id: 'brand-reviews', label: '13. 12家品牌逐一介绍' },
+  { id: 'pitfalls', label: '14. VPN选购常见8大误区' },
+  { id: 'quickstart', label: '15. 新手三步使用教程' },
+  { id: 'latest-articles', label: '16. 最新VPN文章与教程' },
+  { id: 'home-faq', label: '17. 常见问题FAQ（12问）' },
+  { id: 'update-log', label: '18. 网站更新记录' },
+];
+
+// Budget tiers computed dynamically from ALL_PLANS
+const plansWithCost = ALL_PLANS.map((p) => ({ ...p, cost: calcPlanCost(p) }));
+const budgetBuckets = [
+  {
+    title: '10 元以内（含轻量年付折算月均）',
+    tone: 'mint',
+    desc: '适合轻度查资料、偶尔访问海外文档或作为第二条应急备用订阅。',
+    plans: plansWithCost.filter((p) => (p.cost.monthlyAvg ?? p.priceCny) <= 10),
+  },
+  {
+    title: '10–20 元 / 月',
+    tone: 'blue',
+    desc: '主流入门月付甜点区间，兼顾零压力月付试错与 50GB–110GB 常规日常流量。',
+    plans: plansWithCost.filter((p) => {
+      const m = p.cost.monthlyAvg ?? p.priceCny;
+      return m > 10 && m <= 20 && p.cycle !== 'onetime';
+    }),
+  },
+  {
+    title: '20–30 元 / 月',
+    tone: 'violet',
+    desc: '覆盖 120GB–150GB 月付专线主力档，以及全部 7–12 号品牌参考月付原价。',
+    plans: plansWithCost.filter((p) => {
+      const m = p.cost.monthlyAvg ?? p.priceCny;
+      return m > 20 && m <= 30 && p.cycle !== 'onetime';
+    }),
+  },
+  {
+    title: '30–50 元 / 月',
+    tone: 'pink',
+    desc: '面向 200GB–300GB 中高流量办公、高清流媒体与多设备家庭共享需求。',
+    plans: plansWithCost.filter((p) => {
+      const m = p.cost.monthlyAvg ?? p.priceCny;
+      return m > 30 && m <= 50 && p.cycle !== 'onetime';
+    }),
+  },
+  {
+    title: '50 元以上（大流量 / 独享专线 / 不限时一次性包）',
+    tone: 'blue',
+    desc: '涵盖 450GB–1200GB/月旗舰档、¥680 独享物理专线以及 ¥100–¥399 一次性不限时流量包。',
+    plans: plansWithCost.filter((p) => p.cycle === 'onetime' || (p.cost.monthlyAvg ?? p.priceCny) > 50),
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 VPN推荐榜（12家VPN机场品牌完整目录）',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.order,
+    name: `${b.nameZh} (${b.nameEn})`,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+<BaseLayout
+  title="2026–2027 VPN推荐榜：VPN推荐、机场推荐与梯子推荐12家品牌全评测与对比｜VPNRank"
+  description="VPNRank（VPN排行榜）整理2026–2027 VPN推荐榜、VPN推荐、机场推荐与梯子推荐，覆盖12家VPN机场品牌资料、IPLC/IEPL/BGP线路对比、套餐每GB单价核算与全平台教程。"
+  canonicalPath="/"
+  jsonLd={[itemListSchema, faqSchema]}
+>
+  <!-- 第一部分：柔和圆润 Hero 标题与导读 -->
+  <section class="hero-soft">
+    <div class="container">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;">
+        <div style="flex:1;min-width:0;">
+          <div class="hero-tag">✦ VPNRANK · 2026–2027 VPN推荐 · 机场推荐 · 梯子推荐</div>
+          <h1>2026–2027 VPN推荐榜：精选高速稳定 VPN推荐、机场推荐与梯子推荐指南（12家品牌全评测）</h1>
+          <p class="hero-sub">
+            VPNRank 整理 2026–2027 VPN推荐榜、VPN机场推荐、VPN梯子推荐与节点服务资料，围绕线路架构、套餐价格、流量倍率、协议兼容性和使用场景，帮助用户了解不同服务的特点与差异。
+          </p>
+
+          <div class="hero-meta-row">
+            <span class="hero-meta-chip">📅 发布日期：2026-12-10</span>
+            <span class="hero-meta-chip">🔄 实际更新：{SITE.updatedLabel}</span>
+            <span class="hero-meta-chip">📂 分类：VPN推荐榜 · 综合长文指南</span>
+            <span class="hero-meta-chip">⏱ 阅读时间：约 15 分钟</span>
+            <a href="#home-toc" class="btn btn-mint btn-sm">📑 展开内容目录</a>
+          </div>
+
+          <div class="hero-actions">
+            <a href="/vpn-ranking/" class="btn btn-primary">查看 2026–2027 VPN排行榜 →</a>
+            <a href="/vpn-plans/" class="btn btn-secondary">打开套餐价格筛选器</a>
+            <a href="#brand-table" class="btn btn-soft">直达 12 家品牌总表</a>
+          </div>
+
+          <form action="/search/" method="get" class="hero-search-form" role="search" aria-label="站内搜索">
+            <input
+              type="search"
+              name="q"
+              placeholder="搜索品牌（如边缘节点、极连云）、IPLC、每GB成本、Clash 教程..."
+              aria-label="搜索 VPNRank 站内内容"
+            />
+            <button type="submit" class="btn btn-primary btn-sm">站内搜索</button>
+          </form>
+        </div>
+
+        <!-- 轻量柔和云朵与节点装饰插画（仅大屏显示，绝不遮挡正文） -->
+        <div style="flex-shrink:0;width:230px;display:none;" class="hero-deco-box" aria-hidden="true">
+          <svg viewBox="0 0 220 180" width="220" height="180" fill="none">
+            <circle cx="110" cy="92" r="72" fill="#F0F7FF"/>
+            <circle cx="152" cy="54" r="34" fill="#F3EEFF" opacity="0.85"/>
+            <circle cx="62" cy="126" r="28" fill="#EAF8F1" opacity="0.9"/>
+            <path d="M56 104C56 91 66 82 79 82C84 68 97 58 113 58C133 58 149 74 150 94C161 95 170 104 170 115C170 127 160 136 148 136H76C65 136 56 127 56 116V104Z" fill="#FFFFFF" stroke="#D8E6FB" stroke-width="2"/>
+            <path d="M84 106L110 86L138 106" stroke="#6B91E8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M110 86V118" stroke="#66BFB2" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="84" cy="106" r="5" fill="#6B91E8"/>
+            <circle cx="110" cy="86" r="6" fill="#A78BDA"/>
+            <circle cx="138" cy="106" r="5" fill="#66BFB2"/>
+            <circle cx="110" cy="118" r="5" fill="#6B91E8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    @media (min-width: 1080px) {
+      .hero-deco-box { display: block !important; }
+    }
+  </style>
+
+  <!-- 主体长内容区（左侧完整 20 节正文 + 右侧柔和粘性目录边栏） -->
+  <section class="section-sm">
+    <div class="container">
+      <!-- 第三部分：数据概览（自动从数据库读取真实统计） -->
+      <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card tone-blue">
+          <div class="stat-num">{BRANDS.length} 家</div>
+          <div class="stat-label">完整收录 VPN 机场品牌</div>
+        </div>
+        <div class="stat-card tone-mint">
+          <div class="stat-num">1 家</div>
+          <div class="stat-label">全站重点主推（边缘节点）</div>
+        </div>
+        <div class="stat-card tone-violet">
+          <div class="stat-num">{BRANDS.length} 份</div>
+          <div class="stat-label">独立品牌档案与冲突记录</div>
+        </div>
+        <div class="stat-card tone-pink">
+          <div class="stat-num">{ALL_PLANS.length} 条</div>
+          <div class="stat-label">可筛选公开参考套餐</div>
+        </div>
+        <div class="stat-card tone-white">
+          <div class="stat-num">{allArticles.length} 篇</div>
+          <div class="stat-label">原创深度教程与百科</div>
+        </div>
+      </div>
+
+      <!-- 第二部分：可展开文章目录（18 项锚点） -->
+      <details class="inline-toc" id="home-toc" open>
+        <summary>
+          <span>📑 本页完整内容目录（18 大章节 · 点击直达）</span>
+          <span class="badge badge-primary">展开 / 收起</span>
+        </summary>
+        <div class="inline-toc-grid">
+          {tocItems.map((t) => (
+            <a href={`#${t.id}`}>{t.label}</a>
+          ))}
+        </div>
+      </details>
+
+      <div class="editorial-shell">
+        <div style="min-width:0;">
+          <!-- 01. 推荐结论 -->
+          <section class="editorial-chapter" id="conclusion">
+            <div class="section-kicker">✦ 01 · 核心导读结论</div>
+            <h2 class="section-title" style="margin-bottom:12px;">2026–2027 VPN 推荐核心结论</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 12px;">
+              面对市场上动辄几十家良莠不齐的代理服务，普通用户最容易在“低价无限流量”和“年付折算月均”的宣传口径中踩坑。VPNRank 在 2026–2027 年度建库过程中，统一收录了 <strong>12 家具有明确注册入口与公开参考资料的 VPN 机场品牌</strong>，围绕<strong>线路架构（IPLC / IEPL / BGP）</strong>、<strong>明确月付门槛</strong>、<strong>流量倍率</strong>、<strong>协议与客户端兼容性</strong>建立透明对照体系。
+            </p>
+            <SoftInfoBox tone="mint" title="快速选型建议（先月付验证，再决定长期方案）">
+              <ul style="margin:0;padding-left:18px;">
+                <li><strong>注重全线 IPLC 专线与 1x 倍率：</strong>重点关注排在前三展示位的 <a href="/brands/edgenova/">边缘节点 EdgeNova</a>（¥22/月 120GB）、<a href="/brands/jilianyun/">极连云 JiLianYun</a>（¥18/月 100GB 起，最高 1TB 及 600GB 不限时）与 <a href="/brands/lightyear/">光年梯 Lightyear</a>（¥18/月 110GB 起，可选独享专线）。</li>
+                <li><strong>低预算入门试错（¥15/月档）：</strong>可优先查看 <a href="/brands/kuaili/">快狸 KuaiLi</a>（BGP+专线，¥15/50GB）与 <a href="/brands/kosing/">可信云 Kosing Cloud</a>（IEPL，¥15/60GB 或 ¥96 轻量年付）。</li>
+                <li><strong>资料透明原则：</strong>本站所有展示顺序均为编辑推荐序列，<strong>不代表独立客观测速性能排名</strong>；历史价格存在差异（如边缘节点 ¥89/¥98 年付记录）或流量未公开的条目均如实标注待核验。</li>
+              </ul>
+            </SoftInfoBox>
+          </section>
+
+          <!-- 第四部分：全站重点主推（仅边缘节点） -->
+          <section class="editorial-chapter" id="top3">
+            <div class="section-kicker">★ 02 · 全站重点主推 #01</div>
+            <h2 class="section-title" style="margin-bottom:6px;">2026–2027 VPN推荐主推品牌：边缘节点 EdgeNova</h2>
+            <p style="margin:0 0 18px;color:var(--ink-muted);font-size:14px;">
+              聚焦全线 IPLC 专线与 1x 倍率核心方案。说明：主推展示位属于编辑推荐序列，完整 12 家品牌（含极连云、光年梯等）请对照下方总表与逐一点评。
+            </p>
+
+            <!-- 仅展示边缘节点主推大卡 -->
+            <FeaturedBrandCard brand={top1} variant="primary" rankIndex={1} />
+          </section>
+
+          <!-- 第五部分：12 家品牌完整比较表 -->
+          <section class="editorial-chapter" id="brand-table">
+            <div class="section-kicker">📊 03 · 12 家品牌总览</div>
+            <h2 class="section-title" style="margin-bottom:6px;">2026–2027 VPN机场推荐总表：12家品牌全面对比</h2>
+            <p style="margin:0 0 16px;color:var(--ink-muted);font-size:14px;">
+              完整汇总全部 12 家收录品牌的线路、协议、月付/年付参考价与参考优惠码（点击优惠码即可复制；移动端自动切换为易读卡片视图）。
+            </p>
+            <SoftComparisonTable />
+          </section>
+
+          <!-- 第六部分：VPN、机场、梯子有什么区别 -->
+          <section class="editorial-chapter" id="vpn-vs-airport">
+            <div class="section-kicker">🧭 04 · 基础概念辨析</div>
+            <h2 class="section-title" style="margin-bottom:10px;">VPN、机场、梯子和自建节点有什么区别？</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              中文网络环境中常把“VPN”“梯子”“机场”混用，但它们在底层协议、客户端形态、分流精细度与维护成本上存在明显差异。下表将传统商业 VPN、机场订阅服务与个人自建 VPS 节点放在同一维度下拆解：
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>对比维度</th>
+                    <th>传统 VPN 服务</th>
+                    <th>机场订阅服务（VPN机场）</th>
+                    <th>自建节点（VPS）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>服务形式</strong></td><td>一站式商业软件，安装官方 App 登录即用</td><td>提供加密订阅链接，导入第三方通用客户端</td><td>自行租用海外云服务器并部署代理服务端</td></tr>
+                  <tr><td><strong>客户端</strong></td><td>服务商封闭官方客户端</td><td>开源/标准客户端（Clash Verge Rev / Shadowrocket / sing-box）</td><td>同样使用通用客户端，需手动维护配置</td></tr>
+                  <tr><td><strong>节点管理</strong></td><td>官方集中调度，按国家切换</td><td>服务商批量维护多地区专线与中转节点</td><td>仅拥有自己购买的 1–N 台单点服务器</td></tr>
+                  <tr><td><strong>订阅方式</strong></td><td>账号密码登录同步</td><td>一键订阅 URL，支持自动定期更新节点列表</td><td>手动导出链接或自行搭建订阅转换</td></tr>
+                  <tr><td><strong>分流能力</strong></td><td>多为全局或基础应用白名单</td><td>极强：支持按域名/IP/国家/AI 服务精细规则分流</td><td>取决于所选客户端，需自行维护规则集</td></tr>
+                  <tr><td><strong>线路结构</strong></td><td>多为海外公网直连，晚高峰跨国波动较大</td><td>主流采用国内 BGP 入口 + IPLC/IEPL 跨境专线</td><td>直连 VPS 易受国际出口拥塞影响，优化线路昂贵</td></tr>
+                  <tr><td><strong>维护责任</strong></td><td>全权由厂商负责</td><td>线路、入口与落地机房均由机场运营方维护</td><td>IP 被封、系统补丁、证书续期全部自理</td></tr>
+                  <tr><td><strong>价格模式</strong></td><td>通常按月/年订阅，月均较高</td><td>按流量梯度月付/年付/一次性包，¥15/月起灵活选择</td><td>按服务器月租计费，优质线路单台成本较高</td></tr>
+                  <tr><td><strong>适用人群</strong></td><td>海外常规隐私加密用户</td><td>绝大多数中文跨境办公、AI 工具与流媒体用户</td><td>具备 Linux 运维能力且需独立固定 IP 的开发者</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 第七部分：优质 VPN 服务的六大判断标准 -->
+          <section class="editorial-chapter" id="quality-criteria">
+            <div class="section-kicker">🛡 05 · 选型评估框架</div>
+            <h2 class="section-title" style="margin-bottom:10px;">如何判断 VPN 服务质量？六大核心核验标准</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 18px;">
+              在缺乏统一长期实测样本时，理性判断一家 VPN 机场是否值得尝试，应围绕以下 6 项可独立核验的客观维度逐一排查：
+            </p>
+            <div class="grid-2">
+              {[
+                {
+                  num: '01',
+                  tone: 'blue',
+                  title: '线路架构是否清晰',
+                  why: '跨境传输是否经过普通公网国际出口，直接决定跨国路由跳数与抗拥塞上限。',
+                  how: '查看官网或品牌档案是否明确写明 IPLC、IEPL 或 BGP 中转架构，区分“全线专线”与“部分专线”。',
+                  pitfall: '警惕只写“极速全球节点”却完全回避线路类型的模糊宣传。',
+                },
+                {
+                  num: '02',
+                  tone: 'mint',
+                  title: '晚高峰（20:00–23:00）真实表现',
+                  why: '白天测速极快但晚高峰丢包断流，是低质中转和超售线路的典型症状。',
+                  how: '首次购买务必选最小月付档，在工作日晚间 20:30–22:30 连续 3 天用 URL-Test 与实际视频/网页加载验证。',
+                  pitfall: '不要把白天非高峰时段的单次测速截图当成全天候稳定保证。',
+                },
+                {
+                  num: '03',
+                  tone: 'violet',
+                  title: '流量倍率是否透明',
+                  why: '同样标称 100GB/月，1x 倍率可用 100GB，2x 倍率实际仅剩 50GB，相当于价格翻倍。',
+                  how: '导入订阅后在节点名称或后台套餐说明中逐一核对港/日/新/美常用节点倍率。',
+                  pitfall: '忽略高倍率标签，仅按标称总流量计算每 GB 成本。',
+                },
+                {
+                  num: '04',
+                  tone: 'pink',
+                  title: '节点出口地区与平台兼容性',
+                  why: 'ChatGPT、Claude、Gemini 等 AI 服务不支持香港出口，流媒体也按出口地区划分片库。',
+                  how: '确认节点列表覆盖日本、新加坡、美国等主流地区，并配合规则分流使用。',
+                  pitfall: '误信“永久 100% 解锁所有平台”的绝对化承诺（IP 策略随时可能调整）。',
+                },
+                {
+                  num: '05',
+                  tone: 'blue',
+                  title: '设备数限制与客户端兼容性',
+                  why: '多终端同时在线若触发同时在线 IP/设备上限，会导致电脑和手机交替断流。',
+                  how: '优先选择提供标准 Clash/Mihomo、Shadowrocket、sing-box 通用订阅的服务。',
+                  pitfall: '被迫下载来源不明、无法审计流量的强制闭源专用客户端。',
+                },
+                {
+                  num: '06',
+                  tone: 'mint',
+                  title: '支付透明度、官网与售后工单',
+                  why: '节点更新、入口维护或账单异常都需要通过公告栏与工单系统及时处理。',
+                  how: '核实结算页总价（含手续费）、防失联域名保存方式及工单响应机制。',
+                  pitfall: '付款前未核实退款条款，盲目大额预付两年/三年长周期套餐。',
+                },
+              ].map((c) => (
+                <div class={`soft-box-${c.tone}`} style="margin:0;">
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span class="badge badge-neutral num" style="background:#fff;">标准 {c.num}</span>
+                    <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--ink);">{c.title}</h3>
+                  </div>
+                  <p style="margin:0 0 6px;font-size:13.5px;"><strong>为什么重要：</strong>{c.why}</p>
+                  <p style="margin:0 0 6px;font-size:13.5px;"><strong>如何核实：</strong>{c.how}</p>
+                  <p style="margin:0;font-size:13px;color:var(--ink-muted);"><strong>常见误区：</strong>{c.pitfall}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第八部分：VPN 线路对比（含原创 SVG 路由示意图） -->
+          <section class="editorial-chapter" id="line-compare">
+            <div class="section-kicker">🌐 06 · 线路架构科普</div>
+            <h2 class="section-title" style="margin-bottom:10px;">IPLC、IEPL、BGP 中转、普通中转与直连线路对比</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              线路名称决定了数据包离开本地宽带后如何跨越国际出口，但<strong>线路名称本身并不等同于绝对速度保证</strong>，实际表现仍取决于带宽冗余、入口承载量与后端落地质量。
+            </p>
+
+            <!-- 原创柔和线路路径示意图 -->
+            <div style="background:linear-gradient(135deg,#f4f9ff 0%,#f7fbf9 100%);border:1px solid #dce8fa;border-radius:16px;padding:18px;margin-bottom:18px;overflow-x:auto;">
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:10px;">图解：主流跨境传输路径结构示意</div>
+              <svg viewBox="0 0 760 120" width="100%" style="min-width:560px;max-height:130px;" role="img" aria-label="IPLC、IEPL、BGP中转与直连传输路径示意图">
+                <rect x="8" y="14" width="124" height="36" rx="12" fill="#FFFFFF" stroke="#6B91E8" stroke-width="1.5"/>
+                <text x="70" y="37" text-anchor="middle" font-size="12.5" font-weight="700" fill="#263449">本地设备终端</text>
+                <path d="M132 32H184" stroke="#6B91E8" stroke-width="2" stroke-dasharray="4 3"/>
+                <rect x="184" y="14" width="150" height="36" rx="12" fill="#F0F7FF" stroke="#6B91E8" stroke-width="1.5"/>
+                <text x="259" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#4E76D6">国内多线 BGP 入口</text>
+                <path d="M334 32H434" stroke="#66BFB2" stroke-width="3"/>
+                <text x="384" y="24" text-anchor="middle" font-size="11" font-weight="700" fill="#3D9B8E">IPLC / IEPL 专线</text>
+                <rect x="434" y="14" width="144" height="36" rx="12" fill="#EAF8F1" stroke="#66BFB2" stroke-width="1.5"/>
+                <text x="506" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#2E8B6F">港/日/新/美落地</text>
+                <path d="M578 32H624" stroke="#A78BDA" stroke-width="2"/>
+                <rect x="624" y="14" width="126" height="36" rx="12" fill="#F3EEFF" stroke="#A78BDA" stroke-width="1.5"/>
+                <text x="687" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#7F61BC">海外目标服务</text>
+
+                <rect x="8" y="70" width="124" height="36" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="70" y="93" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4A5A71">本地设备终端</text>
+                <path d="M132 88H434" stroke="#E07B8E" stroke-width="2" stroke-dasharray="5 4"/>
+                <text x="283" y="80" text-anchor="middle" font-size="11" font-weight="600" fill="#C55365">普通公网国际出口（晚高峰易拥塞丢包）</text>
+                <rect x="434" y="70" width="144" height="36" rx="12" fill="#FFF1F3" stroke="#F4B6C2" stroke-width="1.5"/>
+                <text x="506" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#C55365">直连海外节点</text>
+                <path d="M578 88H624" stroke="#CBD5E1" stroke-width="2"/>
+                <rect x="624" y="70" width="126" height="36" rx="12" fill="#F4F7FB" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="687" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#4A5A71">海外目标服务</text>
+              </svg>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>线路类型</th>
+                    <th>基础原理</th>
+                    <th>网络结构</th>
+                    <th>可能的优势</th>
+                    <th>可能的局限</th>
+                    <th>成本因素</th>
+                    <th>如何判断</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>IPLC 专线</strong></td><td>国际专线电路点对点跨境</td><td>国内入口 → 点对点电路 → 海外落地</td><td>延迟与抖动控制稳健，避开普通公网拥塞</td><td>带宽采购成本高，过度超售仍会高峰变慢</td><td>高</td><td>查看 <a href="/vpn/iplc/">IPLC 专题</a> 并晚高峰实测丢包</td></tr>
+                  <tr><td><strong>IEPL 专线</strong></td><td>国际以太网二层跨境专线</td><td>国内 BGP 入口 → 二层内网 → 海外落地</td><td>带宽弹性好、延迟低、适合多入口冗余</td><td>单入口故障时需依赖备用入口切换</td><td>中高</td><td>核对是否双入口/多线部署，参考 <a href="/vpn/iepl/">IEPL 专题</a></td></tr>
+                  <tr><td><strong>BGP 中转</strong></td><td>国内多线机房统一接入再转发</td><td>电信/联通/移动 → 国内 BGP → 国际段</td><td>三网就近接入友好，改善跨省互联</td><td>跨境后半段仍取决于中转机房出口质量</td><td>中</td><td>测试本地运营商接入入口延迟与高峰稳定性</td></tr>
+                  <tr><td><strong>普通中转</strong></td><td>单线国内服务器端口转发</td><td>本地 → 单线机房 → 海外落地</td><td>部署成本较低，部分套餐价格亲民</td><td>跨运营商（如移动连电信入口）体验下降明显</td><td>中低</td><td>留意是否标注单线入口与节点倍率</td></tr>
+                  <tr><td><strong>公网直连</strong></td><td>本地宽带直接连接海外 IP</td><td>本地 → 公网国际出口 → 海外服务器</td><td>结构简单、无中转成本</td><td>晚高峰国际出口易高丢包、延迟大幅飙升</td><td>低</td><td>通常见于廉价直连或未优化自建 VPS</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 第九部分：VPN 协议对比 -->
+          <section class="editorial-chapter" id="protocol-compare">
+            <div class="section-kicker">🔐 07 · 代理协议知识</div>
+            <h2 class="section-title" style="margin-bottom:10px;">主流 VPN 协议对比：VLESS、Shadowsocks、Trojan、Hysteria 2</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              现代 VPN 机场普遍通过标准订阅下发多种传输协议。协议本身决定加密封装与抗干扰特征，并不单独决定带宽上限（带宽仍受线路质量制约）。
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>协议名称</th>
+                    <th>基本原理与特点</th>
+                    <th>客户端兼容性</th>
+                    <th>典型使用场景</th>
+                    <th>配置难度</th>
+                    <th>注意事项</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>VLESS</strong></td><td>新一代轻量化协议，常搭配 TLS / REALITY 减少加密冗余与握手特征</td><td>Mihomo、Clash Verge Rev、sing-box、v2rayN、Shadowrocket</td><td>注重现代加密与抗特征识别的跨平台日常使用</td><td>中（需较新内核）</td><td>老旧 Clash 原版内核不支持，务必使用 Mihomo/sing-box</td></tr>
+                  <tr><td><strong>Shadowsocks (SS)</strong></td><td>经典轻量流式/AEAD 加密协议，开销极低</td><td>几乎 100% 全平台客户端与路由器均原生支持</td><td>搭配 IPLC/IEPL 内网专线的高效转发</td><td>极低</td><td>纯公网直连环境下抗干扰较弱，常与内网专线配合使用</td></tr>
+                  <tr><td><strong>Trojan</strong></td><td>依托标准 TLS 1.3 证书伪装为常规 HTTPS 网页流量</td><td>Clash Verge Rev、Shadowrocket、Stash、v2rayN、sing-box</td><td>常规办公、移动端与防火墙严格网络环境</td><td>低</td><td>要求本地系统时间准确，时间误差过大会导致握手失败</td></tr>
+                  <tr><td><strong>Hysteria 2</strong></td><td>基于 QUIC / UDP 的现代拥塞控制协议，擅长弱网抗丢包</td><td>Mihomo、sing-box、Shadowrocket、v2rayN</td><td>跨洋高丢包链路、蜂窝移动网络或大文件吞吐</td><td>中</td><td>部分公司内网或校园网可能对 UDP 限速（QoS），需备选 TCP 协议</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 第十部分：免费 VPN 与付费 VPN 区别 -->
+          <section class="editorial-chapter" id="free-vs-paid">
+            <div class="section-kicker">⚖ 08 · 理性边界对比</div>
+            <h2 class="section-title" style="margin-bottom:10px;">免费 VPN 与付费 VPN 的核心区别与适用边界</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              并非所有免费 VPN 都必然存在恶意行为（部分知名服务商也提供限速免费试用档），但受限于跨境带宽与服务器刚性成本，免费服务与付费专线在资源保障上存在天然边界：
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>比较维度</th>
+                    <th>免费 VPN / 免费节点</th>
+                    <th>付费 VPN 机场订阅</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>价格模式</strong></td><td>零费用（或通过广告、付费升级转化补贴）</td><td>明确月付/年付/一次性流量包（如 ¥15–¥35/月起）</td></tr>
+                  <tr><td><strong>稳定性</strong></td><td>节点拥挤、频繁失效，晚高峰常出现无法连接</td><td>由专人维护国内入口与专线节点，整体可预期性更高</td></tr>
+                  <tr><td><strong>隐私与数据政策</strong></td><td>需仔细核查运营主体与隐私条款，避免来源不明免费软件</td><td>支持开源通用客户端，不强制安装闭源 App</td></tr>
+                  <tr><td><strong>流量与速率限制</strong></td><td>普遍存在严格每日流量配额、限速或仅开放少量地区</td><td>按套餐配额提供 50GB–1200GB/月及多地区自由切换</td></tr>
+                  <tr><td><strong>设备支持</strong></td><td>常限制单设备或仅支持移动端广告版 App</td><td>覆盖 Windows / macOS / iOS / Android / 路由器</td></tr>
+                  <tr><td><strong>售后与维护</strong></td><td>基本无工单与故障响应保障</td><td>具备用户中心公告、订阅更新与工单支持渠道</td></tr>
+                  <tr><td><strong>适用边界</strong></td><td>仅适合极低频应急查阅公开网页，不建议登录重要金融/工作账号</td><td>适合日常跨境办公、AI 工具、学术研究与高清流媒体</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 第十一部分：按使用需求选择 VPN（11 类需求卡片） -->
+          <section class="editorial-chapter" id="by-demand">
+            <div class="section-kicker">🎯 09 · 按场景精准匹配</div>
+            <h2 class="section-title" style="margin-bottom:10px;">按使用需求选择 VPN（11 大高频场景）</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              结合自身核心用途选型，避免为用不到的功能多付预算。提示：受各海外平台动态风控影响，任何服务都无法承诺对单一平台“永久解锁”，建议通过规则分流与多地区节点提升日常可用率。
+            </p>
+            <div class="grid-3">
+              {[
+                { tag: '日常浏览', title: '日常网页浏览与查资料', desc: '月流量通常 30–60GB 足够，优先看 ¥15–¥18 入门月付或轻量年付。', href: '/vpn/cheap/', link: '查看低预算方案 →' },
+                { tag: 'AI 工具综合', title: 'AI 工具生产力工作流', desc: '需要稳定亚太/北美出口并配合客户端独立 AI 策略组，减少频繁切 IP。', href: '/brands/edgenova/', link: '查看边缘节点档案 →' },
+                { tag: 'ChatGPT', title: 'ChatGPT 节点配置', desc: '务必避开香港节点，将 OpenAI 域名规则导向日本、新加坡或美国节点。', href: '/tutorials/chatgpt-vpn-node-guide/', link: 'ChatGPT 节点指南 →' },
+                { tag: 'Gemini', title: 'Google Gemini 访问', desc: '关注美/日/新出口支持范围，并留意 Google 账号所在地区设置。', href: '/tutorials/gemini-claude-vpn-region-guide/', link: 'Gemini 出口解析 →' },
+                { tag: 'Claude', title: 'Claude 稳定性要点', desc: '对出口 IP 风控较敏感，保持相对固定的单一支持地区节点更稳妥。', href: '/tutorials/gemini-claude-vpn-region-guide/', link: 'Claude 地区指南 →' },
+                { tag: 'YouTube', title: 'YouTube 1080P / 4K 视频', desc: '4K 视频每小时约消耗 5–7GB，建议 1x 倍率且 200GB 以上档位。', href: '/tutorials/netflix-youtube-vpn-node-guide/', link: 'YouTube 带宽评估 →' },
+                { tag: 'Netflix', title: 'Netflix 跨区观影', desc: '港/新中文字幕全、日区动漫多、美区片库广，优先选择支持多地区切换的服务。', href: '/tutorials/netflix-youtube-vpn-node-guide/', link: 'Netflix 节点指南 →' },
+                { tag: '综合流媒体', title: 'Disney+ 等高清流媒体', desc: '关注大流量套餐（极连云、光年梯、速界最高提供 900GB–1200GB 档）。', href: '/vpn-plans/', link: '筛选大流量套餐 →' },
+                { tag: '跨境办公', title: '远程会议、GitHub 与 SaaS', desc: '重点看 IPLC/IEPL 专线低抖动与 TUN 虚拟网卡模式对终端工具的完整接管。', href: '/vpn/stable/', link: '查看稳定专线榜 →' },
+                { tag: '多设备使用', title: '电脑 + 手机 + 平板共享', desc: '付款前核实同时在线设备数条款，优先参考边缘节点、速界、快狸等档案。', href: '/vpn-comparison/', link: '对比设备支持 →' },
+                { tag: '长期使用', title: '长期主力 + 备用双订阅', desc: '先月付验证后转年付（极连云/光年梯/可信云等），另配一次性包防单线维护。', href: '/vpn/annual/', link: '查看年付专题 →' },
+              ].map((d) => (
+                <a href={d.href} class="card card-hover" style="padding:18px;color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                  <div>
+                    <span class="badge badge-primary" style="margin-bottom:8px;">{d.tag}</span>
+                    <h3 style="margin:0 0 6px;font-size:15.5px;font-weight:800;color:var(--ink);">{d.title}</h3>
+                    <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.65;">{d.desc}</p>
+                  </div>
+                  <span style="font-size:12.5px;font-weight:700;color:var(--primary-deep);">{d.link}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第十二部分：按设备和客户端选择 -->
+          <section class="editorial-chapter" id="by-device">
+            <div class="section-kicker">💻 10 · 全平台客户端匹配</div>
+            <h2 class="section-title" style="margin-bottom:10px;">按设备与操作系统选择 VPN 客户端</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 16px;">
+              统一推荐持续维护的标准客户端，配合订阅链接即可在不同设备间保持一致的分流习惯。
+            </p>
+            <div class="grid-2">
+              <div class="soft-box-blue" style="margin:0;">
+                <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">🪟 Windows 桌面端</h3>
+                <p style="margin:0 0 10px;font-size:13.5px;">新手首选 <strong>Clash Verge Rev</strong>（内置 Mihomo 内核，支持一键导入与 TUN）；偏好轻量化或多内核管理可选 <strong>v2rayN</strong>。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="/tutorials/clash-verge-rev-guide/" class="btn btn-secondary btn-sm">Clash Verge Rev 教程</a>
+                  <a href="/tutorials/v2rayn-subscription-guide/" class="btn btn-secondary btn-sm">v2rayN 教程</a>
+                </div>
+              </div>
+              <div class="soft-box-violet" style="margin:0;">
+                <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">🍎 macOS 桌面端</h3>
+                <p style="margin:0 0 10px;font-size:13.5px;">推荐 <strong>Clash Verge Rev（Mihomo）</strong> 或高性能低占用的 <strong>sing-box</strong>，兼顾 Apple Silicon 原生性能与规则分流。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="/tutorials/mihomo-rules-tun-guide/" class="btn btn-secondary btn-sm">Mihomo 规则与 TUN 教程</a>
+                  <a href="/tutorials/sing-box-client-guide/" class="btn btn-secondary btn-sm">sing-box 使用指南</a>
+                </div>
+              </div>
+              <div class="soft-box-pink" style="margin:0;">
+                <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">📱 iOS / iPadOS（iPhone）</h3>
+                <p style="margin:0 0 10px;font-size:13.5px;">最常用 <strong>Shadowrocket（小火箭）</strong> 与兼容 Clash 语法的 <strong>Stash</strong>（需非国区 App Store 账号下载）。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="/tutorials/shadowrocket-subscription-guide/" class="btn btn-secondary btn-sm">Shadowrocket 教程</a>
+                  <a href="/tutorials/iphone-vpn-client-setup/" class="btn btn-secondary btn-sm">iPhone 配置全指南</a>
+                </div>
+              </div>
+              <div class="soft-box-mint" style="margin:0;">
+                <h3 style="margin:0 0 8px;font-size:17px;font-weight:800;">🤖 Android 手机与平板</h3>
+                <p style="margin:0 0 10px;font-size:13.5px;">推荐使用基于 Mihomo 内核的 <strong>Clash 类客户端（如 FlClash / Clash Meta for Android）</strong> 或 <strong>sing-box for Android</strong>。</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="/clients/" class="btn btn-secondary btn-sm">客户端选型总览</a>
+                  <a href="/tutorials/sing-box-client-guide/" class="btn btn-secondary btn-sm">sing-box 移动端教程</a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 第十三部分：按预算选择 VPN（从数据库动态读取） -->
+          <section class="editorial-chapter" id="by-budget">
+            <div class="section-kicker">💰 11 · 按预算区间筛选</div>
+            <h2 class="section-title" style="margin-bottom:10px;">按预算选择 VPN（月付 / 年付 / 一次性动态统计）</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 18px;">
+              以下各预算档位均直接从 VPNRank 统一套餐数据库动态读取，明确标明付款周期，绝不混淆月付价与年付折算月均价。
+            </p>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              {budgetBuckets.map((bucket) => (
+                <div class={`soft-box-${bucket.tone}`} style="margin:0;">
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                    <h3 style="margin:0;font-size:16.5px;font-weight:800;color:var(--ink);">{bucket.title}</h3>
+                    <span class="badge badge-neutral num" style="background:#fff;">收录 {bucket.plans.length} 条参考套餐</span>
+                  </div>
+                  <p style="margin:0 0 10px;font-size:13.5px;">{bucket.desc}</p>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                    {bucket.plans.slice(0, 6).map((p) => (
+                      <a href={`/brands/${p.brandSlug}/`} style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:7px 12px;font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;">
+                        <strong>{p.brandNameZh}</strong>
+                        <span style="color:var(--ink-muted);">{p.cycleLabel}</span>
+                        <span class="num" style="color:var(--primary-deep);font-weight:800;">¥{p.priceCny}</span>
+                        <span style="color:var(--ink-muted);">({p.trafficLabel.split('（')[0]})</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第十四部分：12 家套餐价格对比（实时交互筛选） -->
+          <section class="editorial-chapter" id="plan-prices">
+            <div class="section-kicker">🧮 12 · 交互套餐价格中心</div>
+            <h2 class="section-title" style="margin-bottom:6px;">12 家 VPN 套餐价格对比与每 GB 成本核算</h2>
+            <p style="margin:0 0 16px;color:var(--ink-muted);font-size:14px;">
+              支持按品牌、月付/季付/半年付/年付/一次性周期、预算、流量、线路与协议实时筛选，精准核算每 GB 成本。
+            </p>
+            <PlanFilterWidget widgetId="home-editorial-plan-filter" />
+          </section>
+
+          <!-- 第十五部分：12 家品牌逐一点评 -->
+          <section class="editorial-chapter" id="brand-reviews">
+            <div class="section-kicker">📝 13 · 12 家品牌逐一点评</div>
+            <h2 class="section-title" style="margin-bottom:6px;">12 家 VPN 机场品牌逐一档案点评</h2>
+            <p style="margin:0 0 18px;color:var(--ink-muted);font-size:14px;">
+              按统一顺序逐一梳理每家品牌的定位、线路资料、套餐特征、适用场景与购买前核对事项。
+            </p>
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              {BRANDS.map((b) => (
+                <article class="card card-hover" id={`review-${b.slug}`} style="padding:20px;">
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                      <BrandLogo src={b.logo} nameZh={b.nameZh} size="md" />
+                      <div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span class="badge badge-primary num">No.{String(b.order).padStart(2, '0')}</span>
+                          <span class="badge badge-cyan">{b.lineCategory}</span>
+                          <span class={`badge badge-${b.verificationStatus}`}>{STATUS_LABELS[b.verificationStatus]}</span>
+                        </div>
+                        <h3 style="margin:4px 0 0;font-size:18px;font-weight:800;">
+                          <a href={`/brands/${b.slug}/`} style="color:var(--ink);">{b.nameZh} <span style="font-family:var(--font-num);font-size:14px;color:var(--ink-muted);">{b.nameEn}</span></a>
+                        </h3>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                      <button type="button" class="coupon-btn" data-copy-code={b.couponCode}>参考码 {b.couponCode}</button>
+                      <a href={`/brands/${b.slug}/`} class="btn btn-soft btn-sm">完整档案</a>
+                      <a href={b.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">官网 ↗</a>
+                    </div>
+                  </div>
+                  <p style="margin:0 0 10px;font-size:14px;color:var(--ink-secondary);">{b.summary}</p>
+                  <div class="grid-2" style="gap:10px;font-size:13px;">
+                    <div style="background:var(--surface-alt);border-radius:12px;padding:10px 14px;">
+                      <div><strong>定位：</strong>{b.positioning}</div>
+                      <div style="margin-top:4px;"><strong>线路与倍率：</strong>{b.lineArchitecture}（倍率：{b.multiplier}）</div>
+                      <div style="margin-top:4px;"><strong>套餐参考：</strong>月付 {b.monthlyPriceDisplay} · 年付 {b.annualPriceDisplay}</div>
+                    </div>
+                    <div style="background:var(--surface-alt);border-radius:12px;padding:10px 14px;">
+                      <div><strong>适用场景：</strong>{b.scenarios.join('；')}</div>
+                      <div style="margin-top:4px;color:var(--ink-muted);"><strong>注意事项：</strong>{b.cautions[0]}</div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第十六部分：购买 VPN 常见 8 大误区 -->
+          <section class="editorial-chapter" id="pitfalls">
+            <div class="section-kicker">⚠ 14 · 避坑清单</div>
+            <h2 class="section-title" style="margin-bottom:12px;">购买 VPN 机场最常见的 8 个误区</h2>
+            <div class="grid-2">
+              {[
+                ['1. 只看最低标价', '超低价套餐常伴随严重超售或高倍率扣费，应结合每 GB 实际成本与线路等级综合比较。'],
+                ['2. 只看宣传的节点数量', '200 个低质直连节点不如 30 个维护良好的 IPLC/IEPL 专线节点稳定。'],
+                ['3. 忽略流量倍率规则', '常用港/日/美节点若为 2x 或 3x 倍率，标称 100GB 实际可用流量直接腰斩。'],
+                ['4. 混淆年付月均与月付价', '“低至 ¥7.4/月”往往是年付折算价，首次试错应核对真实单月实付价格。'],
+                ['5. 把 IPLC/IEPL 当成绝对提速保证', '专线减少公网拥塞，但仍受带宽余量、入口负载和本地运营商路由影响。'],
+                ['6. 未测试就盲目买多年套餐', '无论价格多诱人，新手都应先用 1 个月试错验证本地晚高峰表现后再续长周期。'],
+                ['7. 不检查客户端兼容性', '未确认是否支持 Clash/Mihomo/Shadowrocket 通用订阅，买后才发现需装闭源软件。'],
+                ['8. 忽略官网防失联与工单渠道', '购买前应保存用户中心公告地址，确认客服工单通道正常可达再完成付款。'],
+              ].map(([t, d]) => (
+                <div class="soft-box-pink" style="margin:0;">
+                  <div style="font-weight:800;font-size:14.5px;color:var(--ink);margin-bottom:4px;">{t}</div>
+                  <div style="font-size:13.5px;color:var(--ink-secondary);">{d}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第十七部分：新手三步使用教程 -->
+          <section class="editorial-chapter" id="quickstart">
+            <div class="section-kicker">🚀 15 · 新手 3 步上手</div>
+            <h2 class="section-title" style="margin-bottom:14px;">新手 3 步快速完成 VPN 订阅配置</h2>
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="soft-box-blue" style="margin:0;">
+                <span class="badge badge-primary" style="background:#fff;margin-bottom:8px;">STEP 01</span>
+                <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">核对预算与套餐</h3>
+                <p style="margin:0;font-size:13.5px;">在 <a href="/vpn-plans/">套餐筛选中心</a> 选定月付入门档，确认月度流量、倍率与支持地区。</p>
+              </div>
+              <div class="soft-box-mint" style="margin:0;">
+                <span class="badge badge-cyan" style="background:#fff;margin-bottom:8px;">STEP 02</span>
+                <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">注册并复制订阅链接</h3>
+                <p style="margin:0;font-size:13.5px;">通过对应品牌官网入口注册订购，在用户中心复制标准 Clash / 通用订阅 URL。</p>
+              </div>
+              <div class="soft-box-violet" style="margin:0;">
+                <span class="badge badge-violet" style="background:#fff;margin-bottom:8px;">STEP 03</span>
+                <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;">导入客户端开启规则分流</h3>
+                <p style="margin:0;font-size:13.5px;">粘贴订阅至客户端并切换为 <strong>规则模式（Rule）</strong>，使用 URL-Test 选出低延迟节点。</p>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <a href="/tutorials/clash-verge-rev-guide/" class="btn btn-soft btn-sm">Windows / macOS：Clash Verge Rev 教程</a>
+              <a href="/tutorials/shadowrocket-subscription-guide/" class="btn btn-soft btn-sm">iOS：Shadowrocket 教程</a>
+              <a href="/tutorials/sing-box-client-guide/" class="btn btn-soft btn-sm">全平台：sing-box 指南</a>
+              <a href="/tutorials/windows-vpn-troubleshooting/" class="btn btn-secondary btn-sm">遇到问题？查看排障手册</a>
+            </div>
+          </section>
+
+          <!-- 第十八部分：最新文章 -->
+          <section class="editorial-chapter" id="latest-articles">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">📚 16 · 深度原创文章</div>
+                <h2 class="section-title">最新 VPN 推荐、线路与客户端教程（首批 {allArticles.length} 篇）</h2>
+              </div>
+              <a href="/tutorials/" class="btn btn-soft btn-sm">查看全部 {allArticles.length} 篇文章 →</a>
+            </div>
+            <div class="grid-3">
+              {allArticles.slice(0, 9).map((post) => (
+                <a href={`/tutorials/${post.slug}/`} class="card card-hover" style="padding:18px;color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                  <div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                      <span class="badge badge-primary">{post.data.category}</span>
+                      {post.data.isPillar && <span class="badge badge-violet">支柱长文</span>}
+                    </div>
+                    <h3 style="margin:0 0 6px;font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.45;">{post.data.title}</h3>
+                    <p style="margin:0;font-size:13px;color:var(--ink-muted);line-height:1.6;">{post.data.description}</p>
+                  </div>
+                  <div style="font-size:12px;color:var(--primary-deep);font-weight:700;">阅读全文 →</div>
+                </a>
+              ))}
+            </div>
+          </section>
+
+          <!-- 第十九部分：常见问题 FAQ（首页展示 12 条精选） -->
+          <section class="editorial-chapter" id="home-faq">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:16px;">
+              <div>
+                <div class="section-kicker">💬 17 · 常见问题解答</div>
+                <h2 class="section-title">VPN 推荐与使用高频 FAQ（精选 {homeFaqs.length} / {FAQS.length} 问）</h2>
+              </div>
+              <a href="/faq/" class="btn btn-soft btn-sm">查看全部 {FAQS.length} 条 FAQ →</a>
+            </div>
+            <FAQAccordion items={homeFaqs.map((f) => ({ q: f.question, a: f.answer }))} />
+          </section>
+
+          <!-- 第二十部分：网站更新记录 -->
+          <section class="editorial-chapter" id="update-log">
+            <div class="section-kicker">🗓 18 · 透明更新日志</div>
+            <h2 class="section-title" style="margin-bottom:14px;">网站更新与数据核验记录</h2>
+            <UpdateHistory
+              entries={[
+                {
+                  date: '2026-12-10',
+                  tag: 'Phase 02 全站重构',
+                  content:
+                    '全站切换为 Soft Rounded Editorial UI 柔和圆润视觉系统，重做双行专题导航，将首页升级为包含 18 章目录、TOP 3、12 家总表、线路/协议/预算/场景指南、12 家逐一点评、8 大避坑与 12 条 FAQ 的完整长内容门户。',
+                },
+                {
+                  date: '2026-12-10',
+                  tag: 'V1.0 数据建库',
+                  content:
+                    '完成 12 家收录品牌档案与官方 WebP Logo 导入，登记边缘节点年付（¥89 vs ¥98）与一次性流量包冲突记录，登记速界常规价 ¥25 与历史活动价 ¥15 差异，发布首批 24 篇原创深度文章与 44 条 FAQ 知识库。',
+                },
+              ]}
+            />
+          </section>
+        </div>
+
+        <!-- 桌面端右侧粘性柔和目录与快捷边栏 -->
+        <aside class="toc-box" data-pagefind-ignore>
+          <h3>📑 首页阅读目录</h3>
+          <ul class="toc-list">
+            {tocItems.map((t) => (
+              <li><a href={`#${t.id}`}>{t.label}</a></li>
+            ))}
+          </ul>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-muted);margin-bottom:8px;">常用对比工具</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="/vpn-ranking/" class="btn btn-primary btn-sm">2026–2027 排行榜</a>
+            <a href="/vpn-plans/" class="btn btn-soft btn-sm">每GB成本筛选器</a>
+            <a href="/vpn-comparison/" class="btn btn-mint btn-sm">12家横向对比表</a>
+            <a href="/faq/" class="btn btn-secondary btn-sm">全部 44 条 FAQ</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

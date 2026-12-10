@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+---
+<BaseLayout
+  title="隐私政策｜VPNRank"
+  description="VPNRank（vpnrank.blog）隐私政策：静态站点架构、零账号强制收集与本地搜索隐私保护说明。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '隐私政策', href: '/privacy/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="card prose" style="max-width:860px;">
+        <h1 style="margin-top:0;">隐私政策</h1>
+        <p>更新日期：{SITE.updatedLabel}</p>
+        <p>VPNRank（<code>vpnrank.blog</code>）采用纯静态网站架构构建，不强制要求用户注册账号或提交个人敏感信息即可浏览全部榜单、套餐筛选器、品牌档案与教程内容。</p>
+        <h2>信息收集与使用</h2>
+        <ul>
+          <li><strong>站内搜索与筛选</strong>：套餐筛选器与 Pagefind 站内全文检索均在您的浏览器本地执行，不会向外部追踪服务器上传您的个人身份信息。</li>
+          <li><strong>主动邮件联系</strong>：当您通过 <code>{SITE.email}</code> 发送内容纠错邮件时，您的邮箱地址仅用于回复核验结果，不会出售或共享给无关方。</li>
+          <li><strong>外部品牌站点</strong>：点击跳转至各品牌官网注册或订购服务后，相应账户与交易数据受对应品牌自身的隐私条款约束。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

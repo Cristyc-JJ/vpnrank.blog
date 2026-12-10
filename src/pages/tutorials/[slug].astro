@@ -1,0 +1,119 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { SITE } from '@/data/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await entry.render();
+const allArticles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const related = allArticles
+  .filter((a) => a.slug !== entry.slug && (entry.data.relatedSlugs.includes(a.slug) || a.data.category === entry.data.category))
+  .slice(0, 4);
+
+const schemas: Record<string, any>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: entry.data.publishedDate,
+    dateModified: entry.data.updatedDate,
+    inLanguage: 'zh-CN',
+    author: { '@type': 'Organization', name: `${SITE.brandEn} 编辑团队` },
+    publisher: {
+      '@type': 'Organization',
+      name: `${SITE.brandEn} (${SITE.brandZh})`,
+      logo: { '@type': 'ImageObject', url: `${SITE.url}/logo.svg` },
+    },
+    mainEntityOfPage: `${SITE.url}/tutorials/${entry.slug}/`,
+  },
+];
+
+if (entry.data.isHowTo) {
+  const steps = headings
+    .filter((h) => h.depth === 2)
+    .slice(0, 6)
+    .map((h, i) => ({
+      '@type': 'HowToStep',
+      position: i + 1,
+      name: h.text,
+      url: `${SITE.url}/tutorials/${entry.slug}/#${h.slug}`,
+    }));
+  if (steps.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: entry.data.title,
+      description: entry.data.description,
+      step: steps,
+    });
+  }
+}
+---
+<BaseLayout
+  title={`${entry.data.title}｜VPNRank`}
+  description={entry.data.description}
+  canonicalPath={`/tutorials/${entry.slug}/`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '深度文章与教程', href: '/tutorials/' },
+    { name: entry.data.title, href: `/tutorials/${entry.slug}/` },
+  ]}
+  jsonLd={schemas}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="article-layout">
+        <article class="card prose" style="padding:28px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="badge badge-primary">{entry.data.category}</span>
+            {entry.data.isPillar && <span class="badge badge-violet">支柱长文</span>}
+            <span class="badge badge-neutral">更新日期：{entry.data.updatedDate}</span>
+          </div>
+          <h1 style="margin:0 0 12px;font-size:clamp(22px,3vw,32px);line-height:1.28;font-weight:800;">
+            {entry.data.title}
+          </h1>
+          <p style="font-size:15px;color:var(--ink-muted);margin:0 0 22px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+            {entry.data.description}
+          </p>
+
+          <Content />
+
+          <div class="callout" style="margin-top:28px;">
+            <strong>延伸核对入口：</strong>查看最新 <a href="/vpn-ranking/">2026–2027 VPN推荐榜</a>、使用 <a href="/vpn-plans/">VPN套餐对比与每GB成本计算器</a>，或查阅 <a href="/brands/">12家品牌完整档案</a>。
+          </div>
+        </article>
+
+        <aside class="toc-box" data-pagefind-ignore>
+          <h3>文章目录</h3>
+          <ul class="toc-list">
+            {headings.filter((h) => h.depth <= 3).map((h) => (
+              <li style={h.depth === 3 ? 'padding-left:12px;' : ''}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <h3>相关推荐文章</h3>
+          <ul class="toc-list">
+            {related.map((r) => (
+              <li><a href={`/tutorials/${r.slug}/`}>{r.data.title}</a></li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

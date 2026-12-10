@@ -1,0 +1,65 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="全站搜索：品牌、套餐、IPLC/IEPL线路、客户端教程与FAQ｜VPNRank"
+  description="使用 VPNRank 站内全文搜索，快速检索12家VPN机场品牌档案、套餐价格、24篇深度教程与44条FAQ问答。"
+  canonicalPath="/search/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '全站搜索', href: '/search/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">PAGEFIND SEARCH · 静态全文检索</span>
+      <h1 style="margin:0 0 10px;font-size:clamp(24px,3vw,34px);font-weight:800;">VPNRank 全站全文搜索</h1>
+      <p style="margin:0 0 22px;color:var(--ink-secondary);">
+        支持检索品牌名称（如边缘节点、极连云、光年梯）、线路关键词（IPLC、IEPL、BGP）、客户端教程（Clash Verge Rev、Shadowrocket）及 FAQ。
+      </p>
+
+      <div class="card" style="min-height:260px;">
+        <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+        <div id="pagefind-search"></div>
+        <noscript>
+          <p>站内全文检索需要启用浏览器 JavaScript，您也可以通过 <a href="/brands/">品牌目录</a> 或 <a href="/knowledge/">知识库</a> 浏览全部内容。</p>
+        </noscript>
+      </div>
+
+      <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:13px;color:var(--ink-muted);align-self:center;">热门检索：</span>
+        {['边缘节点', '极连云', '光年梯', 'IPLC', 'IEPL', '每GB成本', 'Clash Verge Rev', 'ChatGPT'].map((kw) => (
+          <a href={`/search/?q=${encodeURIComponent(kw)}`} class="btn btn-soft btn-sm">{kw}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      const script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.onload = () => {
+        if (window.PagefindUI) {
+          const ui = new window.PagefindUI({
+            element: '#pagefind-search',
+            showSubResults: true,
+            showImages: false,
+            translations: {
+              placeholder: '输入关键词搜索 VPNRank 全站内容...',
+              zero_results: '未找到与 “[SEARCH_TERM]” 相关的页面，建议尝试更短的关键词。',
+              many_results: '共找到 [COUNT] 条与 “[SEARCH_TERM]” 相关的结果',
+              one_result: '共找到 1 条与 “[SEARCH_TERM]” 相关的结果',
+            },
+          });
+          const q = new URLSearchParams(window.location.search).get('q');
+          if (q) ui.triggerSearch(q);
+        }
+      };
+      script.onerror = () => {
+        const el = document.getElementById('pagefind-search');
+        if (el) {
+          el.innerHTML = '<p style="color:#64748b;">搜索索引将在生产构建（<code>npm run build</code>）后自动生成。开发预览模式下可直接访问 <a href="/vpn-ranking/">排行榜</a> 或 <a href="/vpn-plans/">套餐筛选中心</a>。</p>';
+        }
+      };
+      document.head.appendChild(script);
+    });
+  </script>
+</BaseLayout>

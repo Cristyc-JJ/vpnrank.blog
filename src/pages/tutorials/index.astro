@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout
+  title="VPN深度文章与教程中心（首批24篇原创）｜VPNRank"
+  description="浏览VPNRank首批24篇原创深度文章，覆盖2026–2027 VPN推荐榜指南、12家品牌比较、每GB成本与倍率、IPLC/IEPL线路、全平台客户端与AI流媒体。"
+  canonicalPath="/tutorials/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '深度文章与教程', href: '/tutorials/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">ORIGINAL ARTICLES · 首批 {articles.length} 篇</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">VPN 深度文章与实战教程中心</h1>
+      <p style="margin:0 0 24px;color:var(--ink-secondary);max-width:860px;">
+        每篇文章均针对真实搜索需求独立撰写，包含对比表格、实操步骤、计算公式与常见问题解答。
+      </p>
+
+      <div class="grid-3">
+        {articles.map((post) => (
+          <a href={`/tutorials/${post.slug}/`} class="card card-hover" style="color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="badge badge-neutral num">#{String(post.data.order).padStart(2, '0')}</span>
+                <span class="badge badge-primary">{post.data.category}</span>
+                {post.data.isPillar && <span class="badge badge-violet">支柱长文</span>}
+              </div>
+              <h2 style="margin:0 0 6px;font-size:16.5px;font-weight:800;color:var(--ink);line-height:1.4;">{post.data.title}</h2>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-muted);line-height:1.6;">{post.data.description}</p>
+            </div>
+            <div style="font-size:12px;color:var(--ink-muted);padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;">
+              <span>更新于 {post.data.updatedDate}</span>
+              <span style="color:var(--primary);font-weight:600;">阅读全文 →</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

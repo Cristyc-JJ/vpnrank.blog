@@ -1,0 +1,48 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandRankCard from '@/components/BrandRankCard.astro';
+import { BRANDS } from '@/data/brands';
+---
+<BaseLayout
+  title="2026–2027 VPN推荐：按新手、低预算、AI工具与流媒体场景选型｜VPNRank"
+  description="2026–2027最新VPN推荐专题，按新手入门、低预算、小流量、ChatGPT/Claude AI工具、Netflix流媒体及长期办公六大场景提供清晰选型指引。"
+  canonicalPath="/vpn-recommend/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: 'VPN综合推荐', href: '/vpn-recommend/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">SCENARIO GUIDE · 按需求选型</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">
+        2026–2027 VPN 推荐：按使用场景与预算快速选出合适方案
+      </h1>
+      <p style="margin:0 0 24px;color:var(--ink-secondary);max-width:860px;">
+        不同用户对流量、延迟、协议和预算的要求差异巨大。以下结合 VPNRank 收录的 12 家品牌资料，按六大高频场景给出透明选型路径。
+      </p>
+
+      <div class="grid-3" style="margin-bottom:32px;">
+        {[
+          { badge: '新手入门', title: '先月付试错、配置简单', desc: '建议从 ¥15–¥22 明确月付入门档开始，配合 Clash Verge Rev 或 Shadowrocket 一键导入订阅。', link: '/vpn/monthly/', linkText: '查看月付 VPN 榜 →' },
+          { badge: '低预算 / 学生', title: '月预算 15–20 元以内', desc: '重点查看快狸（¥15/50GB）、可信云（¥15/60GB）、极连云（¥18/100GB）与光年梯（¥18/110GB）。', link: '/vpn/cheap/', linkText: '查看便宜 VPN 榜 →' },
+          { badge: '小流量 / 偶尔用', title: '避免每月流量清零浪费', desc: '优先对比边缘节点与极连云的不限时一次性流量包，或 ¥89–¥96 轻量年付套餐。', link: '/vpn-plans/', linkText: '筛选一次性套餐 →' },
+          { badge: 'AI 工具办公', title: 'ChatGPT / Claude / Gemini', desc: '重点关注日本、新加坡与美国节点覆盖及 IPLC/IEPL 专线稳定性，配置独立 AI 策略组。', link: '/tutorials/chatgpt-vpn-node-guide/', linkText: '阅读 AI 节点指南 →' },
+          { badge: '4K 高清流媒体', title: 'Netflix / Disney+ / YouTube', desc: '建议选择 200GB–1200GB/月大流量档位与 1x 倍率专线，避免高码率视频快速耗尽流量。', link: '/tutorials/netflix-youtube-vpn-node-guide/', linkText: '阅读流媒体节点指南 →' },
+          { badge: '长期主力 + 备用', title: '双线路冗余保障不中断', desc: '主力选用 IPLC/IEPL 专线月付或年付，搭配一家低价小包或一次性套餐作为应急备份。', link: '/vpn/iplc/', linkText: '查看 IPLC 专线榜 →' },
+        ].map((s) => (
+          <div class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <span class="badge badge-cyan" style="margin-bottom:8px;">{s.badge}</span>
+              <h2 style="margin:0 0 6px;font-size:17px;font-weight:800;">{s.title}</h2>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">{s.desc}</p>
+            </div>
+            <a href={s.link} style="font-size:13.5px;font-weight:700;">{s.linkText}</a>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="section-title" style="margin-bottom:14px;">重点推荐品牌一览（前 6 家）</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {BRANDS.slice(0, 6).map((b) => <BrandRankCard brand={b} compact />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

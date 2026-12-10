@@ -1,0 +1,29 @@
+---
+import type { BrandDataMetrics } from '@/data/brands';
+
+interface Props {
+  metrics: BrandDataMetrics;
+}
+const { metrics } = Astro.props;
+
+const bars = [
+  { label: '线路资料', value: metrics.lineTransparency, tone: '' },
+  { label: '套餐性价比', value: metrics.pricingTransparency, tone: 'cyan' },
+  { label: '节点与地区', value: metrics.trafficMultiplierInfo, tone: 'cyan' },
+  { label: '客户端兼容', value: metrics.protocolDeviceInfo, tone: 'violet' },
+  { label: '官网与售后', value: metrics.multiCycleOptions, tone: '' },
+];
+---
+<div class="meter-list" aria-label="五维资料核验完整度（非客观测速评分）">
+  {bars.map((bar) => (
+    <div class="meter-item">
+      <div style="display:flex;justify-content:space-between;gap:4px;">
+        <span>{bar.label}</span>
+        <span class="num" style="font-weight:700;color:var(--ink);">{bar.value}%</span>
+      </div>
+      <div class="meter-track">
+        <div class:list={['meter-fill', bar.tone]} style={`width:${bar.value}%`}></div>
+      </div>
+    </div>
+  ))}
+</div>

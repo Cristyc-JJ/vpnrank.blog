@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQS, FAQ_CATEGORIES } from '@/data/faqs';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+---
+<BaseLayout
+  title="VPN常见问题 FAQ 知识库（44条完整解答）：选型、套餐、线路与客户端｜VPNRank"
+  description="VPNRank 完整收录44条高频VPN常见问题，覆盖VPN基础知识、推荐与选择、12家机场品牌、套餐价格与倍率、IPLC/IEPL线路、AI流媒体、Clash客户端及故障排查。"
+  canonicalPath="/faq/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '常见问题 FAQ', href: '/faq/' }]}
+  jsonLd={faqSchema}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">FAQ DATABASE · 共 {FAQS.length} 条完整解答</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">VPN 常见问题 FAQ 知识库</h1>
+      <p style="margin:0 0 20px;color:var(--ink-secondary);max-width:860px;">
+        按 8 大核心主题整理 {FAQS.length} 条精选问答，支持快速跳转定位问题。
+      </p>
+
+      <div class="tab-bar" style="margin-bottom:28px;">
+        {FAQ_CATEGORIES.map((cat, idx) => (
+          <a href={`#faq-cat-${idx}`} class="tab-btn">
+            {cat}（{FAQS.filter((f) => f.category === cat).length}）
+          </a>
+        ))}
+      </div>
+
+      {FAQ_CATEGORIES.map((cat, idx) => {
+        const list = FAQS.filter((f) => f.category === cat);
+        return (
+          <section id={`faq-cat-${idx}`} style="margin-bottom:32px;">
+            <h2 class="section-title" style="font-size:20px;margin-bottom:12px;">{cat}（{list.length} 问）</h2>
+            <div class="faq-list">
+              {list.map((item, j) => (
+                <details class="faq-item" open={idx === 0 && j === 0}>
+                  <summary>{item.question}</summary>
+                  <div class="faq-answer">{item.answer}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

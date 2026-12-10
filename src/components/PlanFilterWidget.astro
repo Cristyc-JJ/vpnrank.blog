@@ -1,0 +1,296 @@
+---
+import { ALL_PLANS, BRANDS, STATUS_LABELS, calcPlanCost } from '@/data/brands';
+
+interface Props {
+  widgetId?: string;
+  limitInitial?: number;
+}
+
+const { widgetId = 'plan-filter', limitInitial } = Astro.props;
+
+const brandOrderMap = new Map(BRANDS.map((b) => [b.slug, b.order]));
+const brandUrlMap = new Map(BRANDS.map((b) => [b.slug, b.registerUrl]));
+
+const serializedPlans = ALL_PLANS.map((p) => {
+  const cost = calcPlanCost(p);
+  return {
+    ...p,
+    brandOrder: brandOrderMap.get(p.brandSlug) ?? 99,
+    registerUrl: brandUrlMap.get(p.brandSlug) ?? '#',
+    monthlyAvg: cost.monthlyAvg,
+    perGb: cost.perGb,
+    formulaLabel: cost.formulaLabel,
+    statusLabel: STATUS_LABELS[p.status],
+  };
+});
+---
+<div class="plan-filter-root" id={widgetId} data-limit={limitInitial ? String(limitInitial) : ''}>
+  <div class="filter-panel">
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label for={`${widgetId}-brand`}>品牌筛选（12家）</label>
+        <select id={`${widgetId}-brand`} data-filter="brand">
+          <option value="all">全部 12 家品牌</option>
+          {BRANDS.map((b) => (
+            <option value={b.slug}>{String(b.order).padStart(2, '0')}. {b.nameZh} ({b.nameEn})</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-cycle`}>付款周期</label>
+        <select id={`${widgetId}-cycle`} data-filter="cycle">
+          <option value="all">全部周期</option>
+          <option value="monthly">月付</option>
+          <option value="quarterly">季付</option>
+          <option value="semiannual">半年付</option>
+          <option value="annual">年付</option>
+          <option value="onetime">一次性套餐（不限时）</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-budget`}>预算上限（按标价或折合月均）</label>
+        <select id={`${widgetId}-budget`} data-filter="budget">
+          <option value="all">不限预算</option>
+          <option value="10">10 元以内（含年付月均）</option>
+          <option value="15">15 元以内</option>
+          <option value="20">20 元以内</option>
+          <option value="30">30 元以内</option>
+          <option value="50">50 元以内</option>
+          <option value="100">100 元以内</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-traffic`}>最低流量要求</label>
+        <select id={`${widgetId}-traffic`} data-filter="traffic">
+          <option value="0">不限流量</option>
+          <option value="50">50GB 及以上</option>
+          <option value="100">100GB 及以上</option>
+          <option value="200">200GB 及以上</option>
+          <option value="300">300GB 及以上</option>
+          <option value="500">500GB 及以上</option>
+          <option value="1000">1000GB（1TB）及以上</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-line`}>线路架构</label>
+        <select id={`${widgetId}-line`} data-filter="line">
+          <option value="all">全部线路</option>
+          <option value="IPLC">IPLC 专线</option>
+          <option value="IEPL">IEPL 专线</option>
+          <option value="BGP">BGP 中转</option>
+          <option value="Hybrid">混合线路（IPLC/IEPL/BGP）</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-protocol`}>协议支持（参考）</label>
+        <select id={`${widgetId}-protocol`} data-filter="protocol">
+          <option value="all">全部协议</option>
+          <option value="VLESS">VLESS</option>
+          <option value="Trojan">Trojan</option>
+          <option value="Shadowsocks">Shadowsocks</option>
+          <option value="Hysteria 2">Hysteria 2</option>
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for={`${widgetId}-sort`}>排序方式</label>
+        <select id={`${widgetId}-sort`} data-filter="sort">
+          <option value="order">编辑推荐顺序</option>
+          <option value="price-asc">价格从低到高</option>
+          <option value="traffic-desc">流量从高到低</option>
+          <option value="pergb-asc">每 GB 成本从低到高</option>
+        </select>
+      </div>
+
+      <div class="filter-field" style="display:flex;align-items:flex-end;">
+        <button type="button" class="btn btn-secondary" style="width:100%;" data-reset-filter>
+          重置全部筛选
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--ink-muted);">
+      <span data-result-count>共收录 {serializedPlans.length} 条公开参考套餐</span>
+      <span>计价规则：月付=月价÷月流量 · 年付=(年价÷12)÷月流量 · 一次性=总价÷总流量（无完整流量不计算）</span>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>品牌</th>
+          <th>套餐名称</th>
+          <th>周期</th>
+          <th class="num">参考价格</th>
+          <th class="num">流量配额</th>
+          <th class="num">折合每GB成本</th>
+          <th>倍率</th>
+          <th>线路与协议</th>
+          <th>参考优惠码</th>
+          <th>入口</th>
+        </tr>
+      </thead>
+      <tbody data-plan-tbody>
+        {(limitInitial ? serializedPlans.slice(0, limitInitial) : serializedPlans).map((p) => (
+          <tr>
+            <td>
+              <a href={`/brands/${p.brandSlug}/`} style="font-weight:700;color:var(--ink);">
+                {p.brandNameZh}
+              </a>
+              <div style="font-size:11.5px;color:var(--ink-muted);">{p.brandNameEn}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;color:var(--ink);">{p.name}</div>
+              <span class={`badge badge-${p.status}`} style="margin-top:3px;">{p.statusLabel}</span>
+            </td>
+            <td><span class="badge badge-neutral">{p.cycleLabel}</span></td>
+            <td class="num" style="font-weight:800;color:var(--primary);">
+              ¥{p.priceCny}
+              {p.monthlyAvg !== null && p.cycle !== 'monthly' && (
+                <div style="font-size:11.5px;font-weight:500;color:var(--ink-muted);">
+                  约 ¥{p.monthlyAvg.toFixed(2)}/月
+                </div>
+              )}
+            </td>
+            <td class="num">{p.trafficLabel}</td>
+            <td class="num">
+              {p.perGb !== null ? (
+                <span style="font-weight:700;color:var(--ok);">¥{p.perGb.toFixed(3)}/GB</span>
+              ) : (
+                <span style="color:var(--ink-muted);">—（待核验）</span>
+              )}
+            </td>
+            <td>{p.multiplier}</td>
+            <td>
+              <div style="font-size:12.5px;font-weight:600;">{p.lineLabel}</div>
+              <div style="font-size:11.5px;color:var(--ink-muted);">{p.protocols.join(' / ')}</div>
+            </td>
+            <td>
+              <button type="button" class="coupon-btn" data-copy-code={p.couponCode}>
+                {p.couponCode}
+              </button>
+            </td>
+            <td>
+              <a href={p.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                官网 ↗
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <script type="application/json" data-plans-json set:html={JSON.stringify(serializedPlans)} />
+</div>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('.plan-filter-root').forEach((root) => {
+      if (root.dataset.initialized) return;
+      root.dataset.initialized = '1';
+      const jsonEl = root.querySelector('[data-plans-json]');
+      const tbody = root.querySelector('[data-plan-tbody]');
+      const countEl = root.querySelector('[data-result-count]');
+      if (!jsonEl || !tbody) return;
+
+      const plans = JSON.parse(jsonEl.textContent || '[]');
+      const getVal = (name) => {
+        const el = root.querySelector(`[data-filter="${name}"]`);
+        return el ? el.value : 'all';
+      };
+
+      const render = () => {
+        const brand = getVal('brand');
+        const cycle = getVal('cycle');
+        const budget = getVal('budget');
+        const traffic = Number(getVal('traffic') || 0);
+        const line = getVal('line');
+        const protocol = getVal('protocol');
+        const sort = getVal('sort');
+
+        let filtered = plans.filter((p) => {
+          if (brand !== 'all' && p.brandSlug !== brand) return false;
+          if (cycle !== 'all' && p.cycle !== cycle) return false;
+          if (line !== 'all' && p.lineCategory !== line) return false;
+          if (protocol !== 'all' && !(p.protocols || []).includes(protocol)) return false;
+          if (traffic > 0) {
+            if (!p.trafficGb || p.trafficGb < traffic) return false;
+          }
+          if (budget !== 'all') {
+            const cap = Number(budget);
+            const comparePrice = p.monthlyAvg !== null ? p.monthlyAvg : p.priceCny;
+            if (comparePrice > cap) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sort === 'price-asc') return a.priceCny - b.priceCny;
+          if (sort === 'traffic-desc') return (b.trafficGb || -1) - (a.trafficGb || -1);
+          if (sort === 'pergb-asc') {
+            const av = a.perGb !== null ? a.perGb : 9999;
+            const bv = b.perGb !== null ? b.perGb : 9999;
+            return av - bv;
+          }
+          return a.brandOrder - b.brandOrder;
+        });
+
+        if (countEl) {
+          countEl.textContent = `当前筛选匹配 ${filtered.length} / ${plans.length} 条参考套餐`;
+        }
+
+        if (filtered.length === 0) {
+          tbody.innerHTML =
+            '<tr><td colspan="10" style="text-align:center;padding:28px;color:#64748b;">当前筛选条件下暂无匹配套餐，请放宽预算、流量或线路条件后重试。</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((p) => {
+            const avgHtml =
+              p.monthlyAvg !== null && p.cycle !== 'monthly'
+                ? `<div style="font-size:11.5px;font-weight:500;color:#64748b;">约 ¥${p.monthlyAvg.toFixed(2)}/月</div>`
+                : '';
+            const perGbHtml =
+              p.perGb !== null
+                ? `<span style="font-weight:700;color:#047857;">¥${p.perGb.toFixed(3)}/GB</span>`
+                : '<span style="color:#64748b;">—（待核验）</span>';
+            return `<tr>
+              <td><a href="/brands/${p.brandSlug}/" style="font-weight:700;color:#0f172a;">${p.brandNameZh}</a><div style="font-size:11.5px;color:#64748b;">${p.brandNameEn}</div></td>
+              <td><div style="font-weight:600;color:#0f172a;">${p.name}</div><span class="badge badge-${p.status}" style="margin-top:3px;">${p.statusLabel}</span></td>
+              <td><span class="badge badge-neutral">${p.cycleLabel}</span></td>
+              <td class="num" style="font-weight:800;color:#1d4ed8;">¥${p.priceCny}${avgHtml}</td>
+              <td class="num">${p.trafficLabel}</td>
+              <td class="num">${perGbHtml}</td>
+              <td>${p.multiplier}</td>
+              <td><div style="font-size:12.5px;font-weight:600;">${p.lineLabel}</div><div style="font-size:11.5px;color:#64748b;">${(p.protocols || []).join(' / ')}</div></td>
+              <td><button type="button" class="coupon-btn" data-copy-code="${p.couponCode}">${p.couponCode}</button></td>
+              <td><a href="${p.registerUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">官网 ↗</a></td>
+            </tr>`;
+          })
+          .join('');
+      };
+
+      root.querySelectorAll('select[data-filter]').forEach((sel) => {
+        sel.addEventListener('change', render);
+      });
+
+      const resetBtn = root.querySelector('[data-reset-filter]');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          root.querySelectorAll('select[data-filter]').forEach((sel) => {
+            sel.value = sel.dataset.filter === 'traffic' ? '0' : sel.dataset.filter === 'sort' ? 'order' : 'all';
+          });
+          render();
+        });
+      }
+    });
+  })();
+</script>

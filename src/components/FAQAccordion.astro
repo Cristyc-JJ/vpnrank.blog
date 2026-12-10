@@ -1,0 +1,15 @@
+---
+interface Props {
+  items: { q: string; a: string }[];
+  openFirst?: boolean;
+}
+const { items, openFirst = true } = Astro.props;
+---
+<div class="faq-list">
+  {items.map((item, idx) => (
+    <details class="faq-item" open={openFirst && idx === 0}>
+      <summary>{item.q}</summary>
+      <div class="faq-answer">{item.a}</div>
+    </details>
+  ))}
+</div>

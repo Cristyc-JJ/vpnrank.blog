@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 42" width="220" height="42" fill="none" role="img" aria-label="VPNRank VPN排行榜">
+  <defs>
+    <linearGradient id="vr-soft-full" x1="2" y1="2" x2="38" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6B91E8"/>
+      <stop offset="55%" stop-color="#66BFB2"/>
+      <stop offset="100%" stop-color="#A78BDA"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="3" width="36" height="36" rx="13" fill="url(#vr-soft-full)"/>
+  <path d="M11 14.5L20 28.5L29 14.5" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15.8 14.5L20 21L24.2 14.5" stroke="#EAF8F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="11" cy="14.5" r="2.3" fill="#FFFFFF"/>
+  <circle cx="29" cy="14.5" r="2.3" fill="#FFFFFF"/>
+  <circle cx="20" cy="28.5" r="2.5" fill="#FFFFFF"/>
+  <text x="48" y="21" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="18" font-weight="800" letter-spacing="-0.3" fill="#263449">VPN<tspan fill="#6B91E8">Rank</tspan></text>
+  <text x="48" y="35" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.6" fill="#718096">VPN排行榜 · 2026–2027</text>
+</svg>

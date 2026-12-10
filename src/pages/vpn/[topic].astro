@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandRankCard from '@/components/BrandRankCard.astro';
+import { BRANDS, type Brand } from '@/data/brands';
+
+interface TopicConfig {
+  slug: string;
+  title: string;
+  description: string;
+  h1: string;
+  kicker: string;
+  intro: string;
+  criteria: string[];
+  filterFn: (b: Brand) => boolean;
+}
+
+export function getStaticPaths() {
+  const topics: TopicConfig[] = [
+    {
+      slug: 'stable',
+      title: '稳定VPN推荐（2026–2027）：IPLC/IEPL专线与高稳定线路对比｜VPNRank',
+      description: '聚焦2026–2027稳定VPN推荐，筛选具备IPLC、IEPL双入口或多地BGP冗余架构的VPN机场品牌，解析如何判断晚高峰线路稳定性。',
+      h1: '稳定 VPN 推荐榜：IPLC / IEPL 专线与多入口冗余方案',
+      kicker: 'STABLE VPN · 稳定性资料专题',
+      intro: '网络稳定性取决于国内入口冗余、跨境专线承载方式与高峰期负载均衡。本页筛选明确标注 IPLC、IEPL 企业级专线或双入口架构的收录品牌，供注重持续稳定连接的用户参考。',
+      criteria: [
+        '优先核对是否采用 IPLC/IEPL 内网跨境专线，减少普通公网国际出口拥塞影响。',
+        '关注是否具备多地 BGP 入口或双入口冗余，降低单机房维护断流风险。',
+        '首次使用建议先通过月付档位实测本地宽带 20:00–23:00 晚高峰连接表现。',
+      ],
+      filterFn: (b) => ['edgenova', 'jilianyun', 'lightyear', 'speedworld', 'shandianshu', 'dalaoyun'].includes(b.slug),
+    },
+    {
+      slug: 'high-speed',
+      title: '高速VPN推荐（2026–2027）：低延迟专线与大带宽节点选择指南｜VPNRank',
+      description: '2026–2027高速VPN推荐专题，汇总支持IPLC/IEPL高速专线与大流量档位的VPN机场品牌，并解析端到端吞吐与延迟排查要点。',
+      h1: '高速 VPN 推荐：低延迟专线与大带宽适用方案',
+      kicker: 'HIGH-SPEED VPN · 高速与大带宽专题',
+      intro: '高速体验不仅看节点延迟数字，更取决于低丢包率与充裕的带宽配额。本页汇总提供 150GB–1200GB/月高流量阶梯与 IPLC/IEPL 专线架构的品牌档案。',
+      criteria: [
+        '观看 4K 流媒体或同步大文件时，优先考虑 1x 倍率且月度流量 200GB 以上档位。',
+        '优先选择香港、日本、新加坡等近距离亚太专线节点降低物理 RTT 延迟。',
+        '若客户端支持 Hysteria 2 或现代多路复用协议，在弱网下更有利于提升吞吐。',
+      ],
+      filterFn: (b) => ['edgenova', 'jilianyun', 'lightyear', 'speedworld', 'kuaili', 'kosing'].includes(b.slug),
+    },
+    {
+      slug: 'value',
+      title: '高性价比VPN推荐（2026–2027）：每GB成本与预算流量最优解｜VPNRank',
+      description: '2026–2027高性价比VPN推荐，结合月付价格、年付月均、流量倍率与每GB成本公式，筛选价格透明、流量充裕的VPN机场品牌。',
+      h1: '高性价比 VPN 推荐榜：预算、流量与每 GB 成本综合比较',
+      kicker: 'BEST VALUE VPN · 高性价比专题',
+      intro: '真正的高性价比不是单看最低标价，而是结合每 GB 成本、流量倍率（1x vs 高倍率）以及专线等级综合衡量。以下品牌在 ¥15–¥35/月主流区间具备清晰流量梯度。',
+      criteria: [
+        '优先对比 1x 倍率明确标注的套餐，避免隐性 2x 扣费抬高实际每 GB 成本。',
+        '月均用量 100GB–250GB 用户可重点对比 ¥18–¥35/月区间的中档套餐。',
+        '如需长期持有，可在月付验证后再对比年付月均成本。',
+      ],
+      filterFn: (b) => ['jilianyun', 'lightyear', 'edgenova', 'kuaili', 'kosing', 'speedworld'].includes(b.slug),
+    },
+    {
+      slug: 'cheap',
+      title: '便宜VPN推荐（2026–2027）：10元–20元低预算月付与轻量年付方案｜VPNRank',
+      description: '2026–2027便宜VPN推荐与低价VPN榜，汇总¥15/月起低门槛月付、¥89–¥96轻量年付VPN机场套餐，帮助学生与轻度用户控制预算。',
+      h1: '便宜 VPN 推荐榜：低预算月付（¥15–¥22）与轻量年付方案',
+      kicker: 'BUDGET VPN · 低价与入门专题',
+      intro: '对于仅用于查资料、收发邮件或文字 AI 工具的轻度用户，每月 50GB–110GB 已足够覆盖日常需求。本页按月付起步价与轻量年付门槛整理低预算品牌。',
+      criteria: [
+        '月付 ¥15–¥18 档适合零压力试错，无需一次性预付高额年费。',
+        '轻量年付（¥89–¥96/年，折合约 ¥7.4–¥8/月）适合确认稳定后的长期低频使用。',
+        '注意核对低价档的流量上限与倍率，超出后是否需要额外重置。',
+      ],
+      filterFn: (b) => b.monthlyPriceRef <= 22,
+    },
+    {
+      slug: 'monthly',
+      title: '月付VPN推荐（2026–2027）：低风险月付VPN机场与试错方案｜VPNRank',
+      description: '2026–2027月付VPN机场推荐，完整汇总12家支持按月付费的VPN品牌起步价、月度流量与优惠码，适合新手零风险验证本地宽带体验。',
+      h1: '月付 VPN 机场推荐：低门槛按月试错与灵活续费方案',
+      kicker: 'MONTHLY VPN · 月付套餐专题',
+      intro: '按月付费是验证新 VPN 机场最稳妥的方式。VPNRank 收录的 12 家品牌均提供明确月付起步参考（¥15–¥25/月），建议先月付体验一个完整计费周期。',
+      criteria: [
+        '明确区分“真实月付标价”与“年付折算月均价”，严防营销口径混淆。',
+        '重点观察月付期内晚高峰表现、常用软件分流及工单响应速度。',
+      ],
+      filterFn: () => true,
+    },
+    {
+      slug: 'annual',
+      title: '年付VPN推荐（2026–2027）：长期使用VPN梯子与轻量年付对比｜VPNRank',
+      description: '2026–2027年付VPN推荐与长期使用方案对比，整理公开标注年付价格的品牌与月均成本核算，并标注历史价格冲突提醒。',
+      h1: '年付 VPN 推荐：长期使用与低月均成本方案对比',
+      kicker: 'ANNUAL VPN · 年付与长期使用专题',
+      intro: '年付套餐通常能将月均支出压低至 ¥7.4–¥21/月，适合已完成月付验证、计划长期稳定使用的用户。以下列出已有公开年付价格记录的品牌。',
+      criteria: [
+        '严格遵守“先月付试错、再转年付”的消费原则，控制一次性预付风险。',
+        '核对年付套餐是“每月重置固定流量”还是“全年总流量”，避免理解偏差。',
+      ],
+      filterFn: (b) => b.plans.some((p) => p.cycle === 'annual'),
+    },
+    {
+      slug: 'iplc',
+      title: 'IPLC VPN推荐（2026–2027）：全线IPLC物理专线VPN机场对比｜VPNRank',
+      description: '2026–2027 IPLC VPN推荐专题，汇总边缘节点、极连云、光年梯、榴莲云等标注IPLC国际专线电路的VPN机场品牌与套餐价格。',
+      h1: 'IPLC 专线 VPN 推荐：全线 IPLC 与物理专线品牌对比',
+      kicker: 'IPLC DEDICATED LINE · 国际专线电路',
+      intro: 'IPLC（International Private Leased Circuit，国际专线电路）通过点对点跨境内网传输数据，绕开拥塞的普通公网国际出口。以下汇总明确标注 IPLC 专线架构的收录品牌。',
+      criteria: [
+        '核实是全节点 IPLC 还是仅部分节点为 IPLC，同时关注是否保持 1x 流量倍率。',
+        'IPLC 专线成本较高，合理月付区间通常在 ¥18–¥35/月起，过低报价需警惕虚标。',
+      ],
+      filterFn: (b) => b.lineArchitecture.includes('IPLC'),
+    },
+    {
+      slug: 'iepl',
+      title: 'IEPL VPN推荐（2026–2027）：IEPL以太网专线VPN机场对比｜VPNRank',
+      description: '2026–2027 IEPL VPN推荐专题，汇总速界、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速等IEPL专线品牌资料。',
+      h1: 'IEPL 专线 VPN 推荐：企业级以太网专线品牌汇总',
+      kicker: 'IEPL ETHERNET LINE · 国际以太网专线',
+      intro: 'IEPL（International Ethernet Private Line，国际以太网专线）采用二层以太网跨境传输，兼具低抖动与高带宽扩展能力，是目前中高端 VPN 机场广泛采用的专线方案。',
+      criteria: [
+        '优先关注多地 BGP 接入或双入口冗余的 IEPL 方案，提升三网兼容度。',
+        '结合自身流量需求对比不同品牌的入门月付、年付及大流量档位。',
+      ],
+      filterFn: (b) => b.lineArchitecture.includes('IEPL'),
+    },
+  ];
+
+  return topics.map((topic) => ({
+    params: { topic: topic.slug },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicConfig;
+}
+
+const { topic } = Astro.props;
+const matched = BRANDS.filter(topic.filterFn);
+---
+<BaseLayout
+  title={topic.title}
+  description={topic.description}
+  canonicalPath={`/vpn/${topic.slug}/`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: 'VPN推荐榜', href: '/vpn-ranking/' },
+    { name: topic.h1, href: `/vpn/${topic.slug}/` },
+  ]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">{topic.kicker}</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">{topic.h1}</h1>
+      <p style="margin:0 0 20px;color:var(--ink-secondary);max-width:860px;font-size:15px;">{topic.intro}</p>
+
+      <div class="callout" style="margin-bottom:26px;">
+        <strong>本专题选购核对要点：</strong>
+        <ul style="margin:6px 0 0;padding-left:20px;">
+          {topic.criteria.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+
+      <h2 class="section-title" style="margin-bottom:16px;">符合本专题条件的品牌（共 {matched.length} 家）</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:32px;">
+        {matched.map((brand) => (
+          <BrandRankCard brand={brand} />
+        ))}
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 12px;font-size:18px;font-weight:800;">浏览其他 VPN 推荐专题</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="/vpn/stable/" class="btn btn-secondary btn-sm">稳定VPN推荐</a>
+          <a href="/vpn/high-speed/" class="btn btn-secondary btn-sm">高速VPN推荐</a>
+          <a href="/vpn/value/" class="btn btn-secondary btn-sm">高性价比VPN</a>
+          <a href="/vpn/cheap/" class="btn btn-secondary btn-sm">便宜低价VPN</a>
+          <a href="/vpn/monthly/" class="btn btn-secondary btn-sm">月付VPN机场</a>
+          <a href="/vpn/annual/" class="btn btn-secondary btn-sm">年付VPN机场</a>
+          <a href="/vpn/iplc/" class="btn btn-secondary btn-sm">IPLC专线VPN</a>
+          <a href="/vpn/iepl/" class="btn btn-secondary btn-sm">IEPL专线VPN</a>
+          <a href="/vpn-plans/" class="btn btn-primary btn-sm">进入套餐筛选中心 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

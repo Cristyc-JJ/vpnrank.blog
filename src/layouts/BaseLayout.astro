@@ -1,0 +1,295 @@
+---
+import '@/styles/global.css';
+import { SITE } from '@/data/site';
+import { MAIN_NAV, QUICK_TOPIC_NAV } from '@/data/navigation';
+
+interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  jsonLd?: Record<string, any> | Record<string, any>[];
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  breadcrumbs = [],
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.endsWith('/') ? canonicalPath : `${canonicalPath}/`;
+const canonicalUrl = `${SITE.url}${normalizedPath === '//' ? '/' : normalizedPath}`;
+
+const baseSchemas: Record<string, any>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: `${SITE.brandEn} (${SITE.brandZh})`,
+    url: SITE.url,
+    logo: `${SITE.url}/logo.svg`,
+    email: SITE.email,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${SITE.brandEn}｜${SITE.brandZh}`,
+    url: SITE.url,
+    inLanguage: 'zh-CN',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE.url}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  baseSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: breadcrumbs.map((b, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: b.name,
+      item: `${SITE.url}${b.href}`,
+    })),
+  });
+}
+
+if (jsonLd) {
+  if (Array.isArray(jsonLd)) {
+    baseSchemas.push(...jsonLd);
+  } else {
+    baseSchemas.push(jsonLd);
+  }
+}
+
+const currentPath = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.brandEn} RSS`} href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={`${SITE.brandEn}｜${SITE.brandZh}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {baseSchemas.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <header class="site-header" data-pagefind-ignore>
+      <!-- 第一行：品牌 + 一级导航 + 搜索 -->
+      <div class="container header-row-1">
+        <a href="/" class="brand-logo" aria-label="VPNRank VPN排行榜 首页">
+          <img src="/favicon.svg" alt="VPNRank Logo" width="38" height="38" />
+          <span class="brand-logo-text">
+            <span class="brand-logo-en">VPN<span>Rank</span></span>
+            <span class="brand-logo-zh">VPN排行榜</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="主导航">
+          {MAIN_NAV.map((item) => {
+            const isActive =
+              item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+            return (
+              <div class="nav-item">
+                <a href={item.href} class:list={['nav-link', { active: isActive }]}>
+                  {item.label}
+                  {item.children && <span aria-hidden="true" style="font-size:10px;opacity:.6;">▾</span>}
+                </a>
+                {item.children && (
+                  <div class="nav-dropdown" role="menu">
+                    {item.children.map((sub) => (
+                      <a href={sub.href} role="menuitem">{sub.label}</a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div class="header-actions">
+          <a href="/search/" class="btn btn-soft btn-sm" aria-label="站内搜索">🔍 站内搜索</a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuToggle"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="mobileDrawer"
+          >
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二行：专题快捷导航 -->
+      <div class="header-row-2">
+        <div class="container">
+          <div class="quick-nav-scroll" aria-label="专题快捷导航">
+            <span class="quick-nav-label">✦ 热门专题：</span>
+            {QUICK_TOPIC_NAV.map((q) => (
+              <a href={q.href} class={`quick-pill tone-${q.tone ?? 'blue'}`}>{q.label}</a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <!-- 移动端抽屉菜单 -->
+      <div class="mobile-drawer" id="mobileDrawer" aria-label="移动端导航">
+        {MAIN_NAV.map((item) => (
+          <div class="mobile-nav-group">
+            <a href={item.href} class="mobile-nav-primary">{item.label}</a>
+            {item.children && (
+              <div class="mobile-nav-sub">
+                {item.children.map((sub) => (
+                  <a href={sub.href}>{sub.label}</a>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </header>
+
+    <main id="main-content" data-pagefind-body>
+      {breadcrumbs.length > 0 && (
+        <div class="container" style="padding-top:20px;" data-pagefind-ignore>
+          <nav class="breadcrumbs" aria-label="面包屑导航">
+            {breadcrumbs.map((b, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true">/</span>}
+                {i === breadcrumbs.length - 1 ? (
+                  <span style="color:var(--ink);font-weight:700;">{b.name}</span>
+                ) : (
+                  <a href={b.href}>{b.name}</a>
+                )}
+              </>
+            ))}
+          </nav>
+        </div>
+      )}
+      <slot />
+    </main>
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <img src="/favicon.svg" alt="VPNRank Logo" width="34" height="34" />
+              <div>
+                <div style="font-family:var(--font-num);font-size:17px;font-weight:800;color:#fff;">
+                  VPN<span style="color:#9ec0ff;">Rank</span> · VPN排行榜
+                </div>
+                <div style="font-size:12px;color:#9cb0c9;">vpnrank.blog</div>
+              </div>
+            </div>
+            <p style="margin:0 0 12px;font-size:13.5px;line-height:1.75;color:#b7c6da;">
+              VPNRank（VPN排行榜）是面向中文用户的 2026–2027 VPN推荐榜、VPN机场数据库、套餐价格比较与网络线路知识门户。坚持资料透明、公式可核验、不虚构测速与评分，帮助用户做出理性选型。
+            </p>
+            <div style="font-size:12.5px;color:#9cb0c9;">
+              最近全站数据核验：{SITE.updatedLabel}
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h3>核心榜单与选型</h3>
+            <ul class="footer-links">
+              <li><a href="/vpn-ranking/">2026–2027 VPN推荐榜</a></li>
+              <li><a href="/vpn-recommend/">VPN综合推荐</a></li>
+              <li><a href="/vpn-airports/">VPN机场推荐</a></li>
+              <li><a href="/vpn-ladders/">VPN梯子推荐</a></li>
+              <li><a href="/vpn-plans/">VPN套餐对比中心</a></li>
+              <li><a href="/vpn-comparison/">12家品牌横向对比</a></li>
+              <li><a href="/vpn/iplc/">IPLC VPN推荐</a></li>
+              <li><a href="/vpn/iepl/">IEPL VPN推荐</a></li>
+              <li><a href="/vpn/cheap/">低价便宜VPN</a></li>
+              <li><a href="/brands/">12家品牌数据库</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>知识库、客户端与服务</h3>
+            <ul class="footer-links">
+              <li><a href="/vpn-nodes/">VPN节点与线路</a></li>
+              <li><a href="/clients/">VPN客户端指南</a></li>
+              <li><a href="/tutorials/">24篇深度教程</a></li>
+              <li><a href="/knowledge/">VPN技术知识库</a></li>
+              <li><a href="/troubleshooting/">VPN故障排查</a></li>
+              <li><a href="/faq/">44条常见问题 FAQ</a></li>
+              <li><a href="/search/">全站全文搜索</a></li>
+              <li><a href="/rss.xml">RSS 订阅</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div>© 2026–2027 VPNRank (vpnrank.blog) · VPN排行榜 保留所有权利</div>
+          <div class="footer-legal">
+            <a href="/about/">关于我们</a>
+            <a href="/privacy/">隐私政策</a>
+            <a href="/terms/">服务条款</a>
+            <a href="/disclaimer/">免责声明</a>
+            <a href="/contact/">内容纠错</a>
+            <a href="/#update-log">更新记录</a>
+            <a href="/sitemap-index.xml">Sitemap</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('mobileMenuToggle');
+        const drawer = document.getElementById('mobileDrawer');
+        if (btn && drawer) {
+          btn.addEventListener('click', () => {
+            const open = drawer.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(open));
+            btn.textContent = open ? '✕' : '☰';
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          const target = e.target.closest('[data-copy-code]');
+          if (!target) return;
+          const code = target.getAttribute('data-copy-code');
+          if (!code) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).then(() => {
+              const old = target.textContent;
+              target.textContent = '✓ 已复制 ' + code;
+              setTimeout(() => { target.textContent = old; }, 1600);
+            });
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

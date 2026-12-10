@@ -1,0 +1,22 @@
+---
+interface LogEntry {
+  date: string;
+  tag: string;
+  content: string;
+}
+interface Props {
+  entries: LogEntry[];
+}
+const { entries } = Astro.props;
+---
+<div style="display:flex;flex-direction:column;gap:12px;">
+  {entries.map((entry) => (
+    <div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:var(--surface-alt);border:1px solid var(--border);">
+      <div style="flex-shrink:0;display:flex;flex-direction:column;gap:4px;min-width:108px;">
+        <span class="num" style="font-weight:800;font-size:13px;color:var(--primary-deep);">{entry.date}</span>
+        <span class="badge badge-cyan" style="align-self:flex-start;font-size:11px;">{entry.tag}</span>
+      </div>
+      <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.7;">{entry.content}</div>
+    </div>
+  ))}
+</div>

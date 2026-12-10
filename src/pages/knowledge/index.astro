@@ -1,0 +1,44 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles')).sort((a, b) => a.data.order - b.data.order);
+const groups = ['支柱指南', '选购与套餐', '线路与节点', '客户端教程', '故障排查', 'AI与流媒体'] as const;
+---
+<BaseLayout
+  title="VPN知识库：线路原理、协议百科、套餐成本与全平台教程｜VPNRank"
+  description="VPNRank技术知识库按支柱指南、选购与套餐、线路与节点、客户端教程、故障排查及AI流媒体六大板块系统收录24篇原创深度文章。"
+  canonicalPath="/knowledge/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: 'VPN知识库', href: '/knowledge/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">KNOWLEDGE BASE · 24 篇原创深度内容</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">VPN 技术知识库与系统学习中心</h1>
+      <p style="margin:0 0 28px;color:var(--ink-secondary);max-width:860px;">
+        从零基础理解代理订阅、流量倍率与每 GB 成本，到深入掌握 IPLC/IEPL/BGP 线路架构、Clash/Mihomo/sing-box 规则配置与排障方法。
+      </p>
+
+      {groups.map((cat) => {
+        const list = articles.filter((a) => a.data.category === cat);
+        return (
+          <div style="margin-bottom:34px;">
+            <h2 class="section-title" style="font-size:21px;margin-bottom:14px;">{cat}（{list.length} 篇）</h2>
+            <div class="grid-3">
+              {list.map((post) => (
+                <a href={`/tutorials/${post.slug}/`} class="card card-hover" style="color:inherit;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                  <div>
+                    {post.data.isPillar && <span class="badge badge-violet" style="margin-bottom:6px;">支柱长文</span>}
+                    <h3 style="margin:0 0 6px;font-size:16px;font-weight:800;color:var(--ink);">{post.data.title}</h3>
+                    <p style="margin:0;font-size:13.5px;color:var(--ink-muted);">{post.data.description}</p>
+                  </div>
+                  <div style="font-size:12px;color:var(--primary);font-weight:600;">阅读全文 →</div>
+                </a>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+</BaseLayout>

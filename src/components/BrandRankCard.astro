@@ -1,0 +1,76 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import ScoreBars from './ScoreBars.astro';
+import { STATUS_LABELS, getDataCompletenessAvg, type Brand } from '@/data/brands';
+
+interface Props {
+  brand: Brand;
+  compact?: boolean;
+}
+
+const { brand, compact = false } = Astro.props;
+const completeness = getDataCompletenessAvg(brand.dataMetrics);
+const rankClass =
+  brand.order === 1 ? 'top-1' : brand.order === 2 ? 'top-2' : brand.order === 3 ? 'top-3' : '';
+const statusClass = `badge-${brand.verificationStatus}`;
+---
+<article class:list={['rank-card', { 'is-top1': brand.order === 1 }]} id={`brand-${brand.slug}`}>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class:list={['rank-num', rankClass]} aria-label={`编辑展示位第 ${brand.order} 位`}>
+      {String(brand.order).padStart(2, '0')}
+    </div>
+  </div>
+
+  <div style="min-width:0;">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px;">
+      <BrandLogo src={brand.logo} nameZh={brand.nameZh} size="md" />
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+          <h3 style="margin:0;font-size:18px;font-weight:800;line-height:1.3;">
+            <a href={`/brands/${brand.slug}/`} style="color:var(--ink);">
+              {brand.nameZh} <span style="font-family:var(--font-num);font-weight:600;color:var(--ink-muted);font-size:14px;">{brand.nameEn}</span>
+            </a>
+          </h3>
+          {brand.featuredBadge && <span class="badge badge-violet">{brand.featuredBadge}</span>}
+          <span class="badge badge-cyan">{brand.lineCategory}</span>
+          <span class:list={['badge', statusClass]}>{STATUS_LABELS[brand.verificationStatus]}</span>
+        </div>
+        <div style="font-size:13.5px;color:var(--ink-muted);margin-top:3px;">{brand.tagline}</div>
+      </div>
+    </div>
+
+    <p style="margin:0 0 10px;font-size:14px;color:var(--ink-secondary);line-height:1.7;">
+      {brand.summary}
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-secondary);">
+      <span><strong>线路：</strong>{brand.lineArchitecture}</span>
+      <span><strong>月付参考：</strong><span class="num" style="color:var(--primary-deep);font-weight:700;">{brand.monthlyPriceDisplay}</span></span>
+      <span><strong>月流量：</strong><span class="num">{brand.monthlyTrafficDisplay}</span></span>
+      <span><strong>倍率：</strong>{brand.multiplier}</span>
+      <span><strong>资料完整度：</strong><span class="num" style="font-weight:700;">{completeness}%</span></span>
+    </div>
+
+    {!compact && <ScoreBars metrics={brand.dataMetrics} />}
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:8px;align-items:stretch;">
+    <div style="padding:12px;border-radius:16px;background:var(--soft-blue);text-align:center;border:1px solid #dce8fa;">
+      <div style="font-size:11.5px;color:var(--ink-muted);">参考月付起步</div>
+      <div class="num" style="font-size:22px;font-weight:800;color:var(--primary-deep);line-height:1.2;margin-top:2px;">
+        ¥{brand.monthlyPriceRef}<span style="font-size:12px;font-weight:600;color:var(--ink-muted);"> /月起</span>
+      </div>
+      <div style="margin-top:7px;">
+        <button type="button" class="coupon-btn" data-copy-code={brand.couponCode} title="点击复制参考优惠码">
+          参考码 {brand.couponCode}
+        </button>
+      </div>
+    </div>
+    <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+      前往官网注册 ↗
+    </a>
+    <a href={`/brands/${brand.slug}/`} class="btn btn-secondary btn-sm">
+      查看品牌档案与套餐
+    </a>
+  </div>
+</article>

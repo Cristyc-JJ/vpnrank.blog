@@ -1,0 +1,33 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandRankCard from '@/components/BrandRankCard.astro';
+import { BRANDS } from '@/data/brands';
+---
+<BaseLayout
+  title="2026–2027 VPN机场推荐：12家IPLC/IEPL专线机场排行与订阅评测｜VPNRank"
+  description="2026–2027 VPN机场推荐与VPN机场排行榜，集中对比边缘节点、极连云、光年梯、速界、快狸、可信云等12家机场品牌的专线架构、流量倍率与套餐价格。"
+  canonicalPath="/vpn-airports/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: 'VPN机场推荐', href: '/vpn-airports/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">VPN AIRPORTS · 12 家机场数据库</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">
+        2026–2027 VPN 机场推荐与专线机场排行榜
+      </h1>
+      <p style="margin:0 0 22px;color:var(--ink-secondary);max-width:860px;">
+        VPN 机场通过标准化订阅链接兼容 Clash Verge Rev、Mihomo、Shadowrocket、sing-box 与 v2rayN 等客户端，具备更精细的分流规则与多地区 IPLC/IEPL 专线节点。以下为 VPNRank 收录的 12 家完整机场品牌。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;">
+        <a href="/vpn/iplc/" class="btn btn-soft btn-sm">IPLC 专线机场</a>
+        <a href="/vpn/iepl/" class="btn btn-soft btn-sm">IEPL 专线机场</a>
+        <a href="/vpn/monthly/" class="btn btn-secondary btn-sm">月付机场</a>
+        <a href="/vpn/annual/" class="btn btn-secondary btn-sm">年付机场</a>
+        <a href="/vpn-plans/" class="btn btn-primary btn-sm">按流量/预算筛选套餐</a>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        {BRANDS.map((b) => <BrandRankCard brand={b} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

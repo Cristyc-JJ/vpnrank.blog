@@ -1,0 +1,29 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+---
+<BaseLayout
+  title="联系我们与内容纠错：价格更新与资料核验反馈｜VPNRank"
+  description="如发现VPNRank收录的品牌套餐价格、流量配额、优惠码或客户端教程有变动，欢迎通过本页联系编辑团队提交纠错。"
+  canonicalPath="/contact/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '联系与内容纠错', href: '/contact/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="card prose" style="max-width:860px;">
+        <h1 style="margin-top:0;">联系我们与内容纠错</h1>
+        <p>VPNRank 致力于维持高准确度的品牌数据库与技术教程。如果您发现任何品牌的价格调整、套餐下架、优惠码失效或教程细节错误，欢迎通过电子邮件联系编辑部：</p>
+        <div class="callout">
+          <strong>编辑与纠错邮箱：</strong><code>{SITE.email}</code><br />
+          <strong>核验反馈请附带：</strong>品牌名称、具体变动字段（如月付价格/流量/倍率/优惠码）、以及您核对的日期。
+        </div>
+        <h2>纠错处理流程</h2>
+        <ol>
+          <li>收到反馈后，编辑团队将在核对对应品牌实时信息后标记核验状态。</li>
+          <li>如存在不同日期或不同来源的价格差异，我们将先登记至资料冲突记录并在页面中透明提示。</li>
+          <li>确认更新后，同步修订品牌详情页、套餐筛选数据库与排行榜更新日志。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

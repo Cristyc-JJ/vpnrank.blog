@@ -1,0 +1,314 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandRankCard from '@/components/BrandRankCard.astro';
+import FeaturedBrandCard from '@/components/FeaturedBrandCard.astro';
+import SoftComparisonTable from '@/components/SoftComparisonTable.astro';
+import CategoryRankTabs from '@/components/CategoryRankTabs.astro';
+import PlanFilterWidget from '@/components/PlanFilterWidget.astro';
+import SoftInfoBox from '@/components/SoftInfoBox.astro';
+import FAQAccordion from '@/components/FAQAccordion.astro';
+import UpdateHistory from '@/components/UpdateHistory.astro';
+import { BRANDS, ALL_PLANS, STATUS_LABELS, calcPlanCost } from '@/data/brands';
+import { FAQS } from '@/data/faqs';
+import { SITE } from '@/data/site';
+
+const rankingFaqs = FAQS.filter((f) => f.category === 'VPN推荐与选择' || f.category === 'VPN机场品牌' || f.category === 'VPN套餐价格').slice(0, 10);
+
+// Real Price Rankings (Monthly starting & Annual)
+const monthlyPriceRank = [...BRANDS].sort((a, b) => a.monthlyPriceRef - b.monthlyPriceRef);
+const annualPriceRank = ALL_PLANS.filter((p) => p.cycle === 'annual')
+  .map((p) => ({ ...p, cost: calcPlanCost(p) }))
+  .sort((a, b) => a.priceCny - b.priceCny);
+
+// Real Per-GB Cost Ranking (only plans with verified/reference numeric traffic, excluding unverified)
+const perGbRank = ALL_PLANS.map((p) => ({ ...p, cost: calcPlanCost(p) }))
+  .filter((p) => p.cost.perGb !== null)
+  .sort((a, b) => (a.cost.perGb ?? 99) - (b.cost.perGb ?? 99))
+  .slice(0, 12);
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2026–2027 VPN排行榜：12家VPN机场推荐与品牌对比',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.order,
+    name: `${b.nameZh} (${b.nameEn})`,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: rankingFaqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const toc = [
+  { id: 'intro', label: '01. 排行榜说明与范围' },
+  { id: 'top3', label: '02. 重点主推：边缘节点' },
+  { id: 'ranking-2026', label: '03. 12家完整品牌卡片' },
+  { id: 'methodology', label: '04. 五维评价标准与透明声明' },
+  { id: 'categories', label: '05. 10大分类排行榜' },
+  { id: 'price-rank', label: '06. 月付 / 年付价格排行' },
+  { id: 'pergb-rank', label: '07. 每 GB 成本排行' },
+  { id: 'master-table', label: '08. 12家综合资料总表' },
+  { id: 'plans-compare', label: '09. 套餐实时筛选器' },
+  { id: 'changelog', label: '10. 排名变化与更新日志' },
+  { id: 'ranking-faq', label: '11. 排行榜常见问题 FAQ' },
+];
+---
+<BaseLayout
+  title="2026–2027 VPN排行榜：12家VPN机场推荐与品牌对比｜VPNRank"
+  description="2026–2027 VPN排行榜专业长文页面：收录12家VPN机场五维资料评估、10大分类榜、真实月付/年付价格排行、每GB单价排行、更新日志与FAQ。"
+  canonicalPath="/vpn-ranking/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '2026–2027 VPN排行榜', href: '/vpn-ranking/' }]}
+  jsonLd={[itemListSchema, faqSchema]}
+>
+  <section class="hero-soft">
+    <div class="container">
+      <div class="hero-tag">✦ VPNRANK ANNUAL RANKING · 2026–2027</div>
+      <h1>2026–2027 VPN排行榜：VPN推荐、机场推荐与梯子推荐 12 家品牌全面对比</h1>
+      <p class="hero-sub">
+        本页系统梳理 VPNRank 收录的 12 家 VPN 机场与梯子品牌，提供五维资料完整度可视化、10 大分类榜单、月付/年付真实价格排行、每 GB 单价核算及完整核验记录。所有排序逻辑公开透明，不虚构任何未实测分数。
+      </p>
+      <div class="hero-meta-row">
+        <span class="hero-meta-chip">📅 最近核验：{SITE.updatedLabel}</span>
+        <span class="hero-meta-chip">📦 收录品牌：{BRANDS.length} 家</span>
+        <span class="hero-meta-chip">🧮 公开套餐：{ALL_PLANS.length} 条</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="editorial-shell">
+        <div style="min-width:0;">
+          <!-- 01. 说明 -->
+          <section class="editorial-chapter" id="intro">
+            <div class="section-kicker">✦ 01 · 排名规则与资料范围</div>
+            <h2 class="section-title" style="margin-bottom:10px;">排行榜阅读说明与核验边界</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 12px;">
+              VPNRank 坚持“<strong>有据可查、冲突明示、无数据不算分</strong>”的原则。本页 12 家品牌的固定排列顺序为编辑推荐展示序列（前三重点展示边缘节点、极连云、光年梯），在正式公开测速与长期监控样本就绪之前，卡片上的五维进度条仅代表<strong>资料核验完整度</strong>，绝不冒充 9.8 分等主观性能评分。
+            </p>
+            <SoftInfoBox tone="mint" title="本页三大实用工具">
+              1）<strong>10 大分类榜</strong>：按线路（IPLC/IEPL/BGP）、预算、周期快速定位；2）<strong>真实价格与每 GB 单价排行</strong>：用数学公式算出每 GB 成本；3）<strong>实时套餐筛选器</strong>：按你的月预算与流量需求一键过滤。
+            </SoftInfoBox>
+          </section>
+
+          <!-- 02. 重点主推（仅边缘节点） -->
+          <section class="editorial-chapter" id="top3">
+            <div class="section-kicker">★ 02 · 全站重点主推 #01</div>
+            <h2 class="section-title" style="margin-bottom:14px;">2026–2027 VPN 排行榜重点主推：边缘节点 EdgeNova</h2>
+            <FeaturedBrandCard brand={BRANDS[0]} variant="primary" rankIndex={1} />
+          </section>
+
+          <!-- 03. 12家完整卡片 -->
+          <section class="editorial-chapter" id="ranking-2026">
+            <div class="section-kicker" id="ranking-2027">📋 03 · 12 家完整排行榜</div>
+            <h2 class="section-title" style="margin-bottom:14px;">12 家 VPN 机场品牌卡片与五维资料核验条</h2>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              {BRANDS.map((brand) => (
+                <BrandRankCard brand={brand} />
+              ))}
+            </div>
+          </section>
+
+          <!-- 04. 五维评价标准 -->
+          <section class="editorial-chapter" id="methodology">
+            <div class="section-kicker">📐 04 · 评价模型说明</div>
+            <h2 class="section-title" style="margin-bottom:10px;">VPNRank 五维评价维度与透明评分原则</h2>
+            <p style="color:var(--ink-secondary);margin:0 0 14px;">
+              VPNRank 建立以下五个独立评价维度；在正式实测体系上线前，所有品牌仅呈现<strong>资料完整度百分比</strong>与<strong>四级核验状态</strong>（已核实 / 参考资料 / 待核验 / 资料冲突），不虚构综合性能分数：
+            </p>
+            <div class="table-wrap">
+              <table class="data-table" style="min-width:560px;">
+                <thead>
+                  <tr>
+                    <th>评价维度</th>
+                    <th>核心核查要点</th>
+                    <th>当前展示口径</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>1. 线路资料</strong></td><td>是否清晰说明 IPLC / IEPL / BGP 中转与入口冗余架构</td><td>按公开线路资料完整度展示</td></tr>
+                  <tr><td><strong>2. 套餐性价比</strong></td><td>月付/年付/一次性标价是否明确，是否可核算每 GB 成本</td><td>已接入实时价格公式核算</td></tr>
+                  <tr><td><strong>3. 节点与地区信息</strong></td><td>港/日/新/美等地区覆盖与流量倍率标注清晰度</td><td>缺倍率或流量者标注待核验</td></tr>
+                  <tr><td><strong>4. 客户端兼容性</strong></td><td>VLESS / Trojan / SS / Hysteria 2 与标准客户端支持情况</td><td>未确认协议标注待核验</td></tr>
+                  <tr><td><strong>5. 官网与售后资料</strong></td><td>多周期方案完整度、优惠码说明与历史冲突透明度</td><td>存在差异者附冲突说明</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 05. 10 大分类排行榜 -->
+          <section class="editorial-chapter" id="categories">
+            <div class="section-kicker">🏷 05 · 10 大分类子榜单</div>
+            <h2 class="section-title" style="margin-bottom:14px;">分项与分类排行榜（线路 / 价格 / 周期 / 流量）</h2>
+            <CategoryRankTabs />
+          </section>
+
+          <!-- 06. 真实价格排行榜 -->
+          <section class="editorial-chapter" id="price-rank">
+            <div class="section-kicker">💵 06 · 真实价格排行</div>
+            <h2 class="section-title" style="margin-bottom:14px;">月付起步价排行 &amp; 年付公开价排行</h2>
+            <div class="grid-2">
+              <div>
+                <h3 style="margin:0 0 10px;font-size:16.5px;font-weight:800;">月付起步参考价（由低到高）</h3>
+                <div class="table-wrap">
+                  <table class="data-table" style="min-width:320px;">
+                    <thead>
+                      <tr><th>序</th><th>品牌</th><th class="num">月付起步</th><th>月流量</th></tr>
+                    </thead>
+                    <tbody>
+                      {monthlyPriceRank.map((b, i) => (
+                        <tr>
+                          <td class="num" style="font-weight:700;">#{i + 1}</td>
+                          <td><a href={`/brands/${b.slug}/`} style="font-weight:700;color:var(--ink);">{b.nameZh}</a></td>
+                          <td class="num" style="font-weight:800;color:var(--primary-deep);">¥{b.monthlyPriceRef}/月</td>
+                          <td style="font-size:12.5px;">{b.monthlyTrafficRefGb ? `${b.monthlyTrafficRefGb}GB` : '待核验'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 style="margin:0 0 10px;font-size:16.5px;font-weight:800;">年付公开参考价（由低到高）</h3>
+                <div class="table-wrap">
+                  <table class="data-table" style="min-width:320px;">
+                    <thead>
+                      <tr><th>序</th><th>品牌与套餐</th><th class="num">年付价</th><th class="num">折合月均</th></tr>
+                    </thead>
+                    <tbody>
+                      {annualPriceRank.map((p, i) => (
+                        <tr>
+                          <td class="num" style="font-weight:700;">#{i + 1}</td>
+                          <td>
+                            <a href={`/brands/${p.brandSlug}/`} style="font-weight:700;color:var(--ink);">{p.brandNameZh}</a>
+                            <div style="font-size:11.5px;color:var(--ink-muted);">{p.name}</div>
+                          </td>
+                          <td class="num" style="font-weight:800;color:var(--primary-deep);">¥{p.priceCny}/年</td>
+                          <td class="num" style="font-size:12.5px;">{p.cost.monthlyAvg ? `¥${p.cost.monthlyAvg.toFixed(2)}/月` : '流量待核验'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 07. 每 GB 价格排行 -->
+          <section class="editorial-chapter" id="pergb-rank">
+            <div class="section-kicker">🧮 07 · 每 GB 成本排行</div>
+            <h2 class="section-title" style="margin-bottom:8px;">每 GB 标称成本排行榜（Top 12 透明套餐）</h2>
+            <p style="margin:0 0 14px;color:var(--ink-muted);font-size:13.5px;">
+              仅纳入具有明确标价与明确流量配额的套餐；流量待核验套餐（7–12 号品牌及边缘节点 ¥89 年付记录 A）不参与估算。
+            </p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>品牌与套餐</th>
+                    <th>周期</th>
+                    <th class="num">参考价</th>
+                    <th class="num">流量</th>
+                    <th class="num">每 GB 成本</th>
+                    <th>倍率</th>
+                    <th>核验状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {perGbRank.map((p, i) => (
+                    <tr>
+                      <td class="num" style="font-weight:800;color:var(--primary-deep);">#{i + 1}</td>
+                      <td>
+                        <a href={`/brands/${p.brandSlug}/`} style="font-weight:700;color:var(--ink);">{p.brandNameZh} · {p.name}</a>
+                      </td>
+                      <td><span class="badge badge-neutral">{p.cycleLabel}</span></td>
+                      <td class="num" style="font-weight:700;">¥{p.priceCny}</td>
+                      <td class="num">{p.trafficLabel}</td>
+                      <td class="num" style="font-weight:800;color:var(--ok);">¥{p.cost.perGb!.toFixed(3)}/GB</td>
+                      <td>{p.multiplier}</td>
+                      <td><span class={`badge badge-${p.status}`}>{STATUS_LABELS[p.status]}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 08. 综合资料总表 -->
+          <section class="editorial-chapter" id="master-table">
+            <div class="section-kicker">📊 08 · 综合总表</div>
+            <h2 class="section-title" style="margin-bottom:14px;">12 家品牌综合资料对照总表</h2>
+            <SoftComparisonTable />
+          </section>
+
+          <!-- 09. 套餐筛选器 -->
+          <section class="editorial-chapter" id="plans-compare">
+            <div class="section-kicker">🔎 09 · 实时交互筛选</div>
+            <h2 class="section-title" style="margin-bottom:14px;">套餐实时筛选与单价比较</h2>
+            <PlanFilterWidget widgetId="ranking-page-plan-filter" />
+          </section>
+
+          <!-- 10. 排名变化与更新日志 -->
+          <section class="editorial-chapter" id="changelog">
+            <div class="section-kicker">🗓 10 · 排名变化与更新日志</div>
+            <h2 class="section-title" style="margin-bottom:12px;">排名变化记录与核验日志</h2>
+            <SoftInfoBox tone="violet" title="关于历史排名变化的诚实说明">
+              VPNRank 于 2026-12-10 正式建库发布 V1.0 与 Phase 02 升级版，目前尚无跨月度历史排名变动样本，因此<strong>绝不虚构“上升 2 名 / 下降 1 名”等虚假历史波动</strong>。后续每次核验变动都将在此按真实日期记录。
+            </SoftInfoBox>
+            <UpdateHistory
+              entries={[
+                {
+                  date: '2026-12-10',
+                  tag: 'Phase 02 排版升级',
+                  content:
+                    '上线柔和圆润排行榜布局，新增月付/年付真实价格排行、每 GB 标称成本 Top 12 排行以及 BGP 线路与一次性套餐分类子榜。',
+                },
+                {
+                  date: '2026-12-10',
+                  tag: 'V1.0 初次建库',
+                  content:
+                    '完成 12 家收录品牌档案审计，登记边缘节点年付（¥89 vs ¥98）与一次性包冲突、速界常规价与历史活动价差异，以及 7–12 号品牌流量待核验状态。',
+                },
+              ]}
+            />
+          </section>
+
+          <!-- 11. FAQ -->
+          <section class="editorial-chapter" id="ranking-faq">
+            <div class="section-kicker">💬 11 · 选购问答</div>
+            <h2 class="section-title" style="margin-bottom:14px;">VPN 排行榜常见问题 FAQ</h2>
+            <FAQAccordion items={rankingFaqs.map((f) => ({ q: f.question, a: f.answer }))} />
+          </section>
+        </div>
+
+        <aside class="toc-box" data-pagefind-ignore>
+          <h3>📑 排行榜目录</h3>
+          <ul class="toc-list">
+            {toc.map((item) => (
+              <li><a href={`#${item.id}`}>{item.label}</a></li>
+            ))}
+          </ul>
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <a href="/vpn/iplc/" class="btn btn-soft btn-sm">IPLC 专线 VPN 榜</a>
+            <a href="/vpn/iepl/" class="btn btn-mint btn-sm">IEPL 专线 VPN 榜</a>
+            <a href="/vpn/cheap/" class="btn btn-secondary btn-sm">低价便宜 VPN 榜</a>
+            <a href="/vpn-plans/" class="btn btn-primary btn-sm">进入完整套餐中心</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

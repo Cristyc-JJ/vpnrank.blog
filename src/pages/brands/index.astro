@@ -1,0 +1,68 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import { BRANDS, STATUS_LABELS } from '@/data/brands';
+import { SITE } from '@/data/site';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'VPNRank 12家VPN机场品牌数据库',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.order,
+    name: `${b.nameZh} (${b.nameEn})`,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+---
+<BaseLayout
+  title="12家VPN机场品牌数据库：官方Logo、线路架构、套餐价格与独立评测｜VPNRank"
+  description="浏览VPNRank收录的12家VPN机场品牌完整档案，包括边缘节点、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云与神行加速。"
+  canonicalPath="/brands/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '12家品牌数据库', href: '/brands/' }]}
+  jsonLd={itemListSchema}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">BRAND DIRECTORY · 12 BRANDS</span>
+      <h1 style="margin:0 0 10px;font-size:clamp(24px,3vw,34px);font-weight:800;">12 家 VPN 机场品牌数据库</h1>
+      <p style="margin:0 0 24px;color:var(--ink-secondary);max-width:800px;">
+        每家品牌均建有独立档案页面，完整展示官方 Logo、线路架构、参考价格、周期套餐、优惠码核验记录与常见问题。
+      </p>
+
+      <div class="grid-3">
+        {BRANDS.map((b) => (
+          <article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                <BrandLogo src={b.logo} nameZh={b.nameZh} size="md" />
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="badge badge-neutral num">#{String(b.order).padStart(2, '0')}</span>
+                    <span class="badge badge-cyan">{b.lineCategory}</span>
+                    <span class={`badge badge-${b.verificationStatus}`}>{STATUS_LABELS[b.verificationStatus]}</span>
+                  </div>
+                  <h2 style="margin:4px 0 0;font-size:18px;font-weight:800;">
+                    <a href={`/brands/${b.slug}/`} style="color:var(--ink);">{b.nameZh} <span style="font-family:var(--font-num);font-size:13.5px;color:var(--ink-muted);">{b.nameEn}</span></a>
+                  </h2>
+                </div>
+              </div>
+              <p style="margin:0 0 10px;font-size:13.5px;color:var(--ink-secondary);">{b.summary}</p>
+              <div style="font-size:12.5px;color:var(--ink-muted);display:flex;flex-direction:column;gap:4px;">
+                <div><strong>线路：</strong>{b.lineArchitecture}</div>
+                <div><strong>月付参考：</strong><span class="num" style="color:var(--primary);font-weight:700;">{b.monthlyPriceDisplay}</span></div>
+                <div><strong>流量倍率：</strong>{b.multiplier}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+              <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm" style="flex:1;">查看详细档案</a>
+              <a href={b.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;">官网注册 ↗</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,223 @@
+---
+import { BRANDS, ALL_PLANS, calcPlanCost } from '@/data/brands';
+
+const categories = [
+  {
+    id: 'featured',
+    label: '编辑重点推荐',
+    note: '按 VPNRank 编辑统一展示顺序呈现前 6 家品牌（非独立客观测速排名）',
+    items: BRANDS.slice(0, 6).map((b) => ({
+      slug: b.slug,
+      name: `${b.nameZh} (${b.nameEn})`,
+      highlight: b.lineArchitecture,
+      metric: `¥${b.monthlyPriceRef}/月起`,
+      extra: b.monthlyTrafficDisplay,
+      url: b.registerUrl,
+    })),
+  },
+  {
+    id: 'value',
+    label: '高性价比套餐',
+    note: '仅纳入有明确流量记录的月付/年付套餐，按折合每 GB 标称成本从低到高排序',
+    items: ALL_PLANS.filter((p) => p.trafficGb && p.cycle !== 'onetime')
+      .map((p) => ({ p, cost: calcPlanCost(p) }))
+      .filter((x) => x.cost.perGb !== null)
+      .sort((a, b) => (a.cost.perGb ?? 99) - (b.cost.perGb ?? 99))
+      .slice(0, 6)
+      .map(({ p, cost }) => ({
+        slug: p.brandSlug,
+        name: `${p.brandNameZh} · ${p.name}`,
+        highlight: `${p.cycleLabel} · ${p.trafficLabel}`,
+        metric: `¥${p.priceCny}`,
+        extra: `约 ¥${cost.perGb!.toFixed(3)}/GB`,
+        url: BRANDS.find((b) => b.slug === p.brandSlug)?.registerUrl ?? '#',
+      })),
+  },
+  {
+    id: 'cheap',
+    label: '低价套餐',
+    note: '按参考月付起步价从低到高整理',
+    items: [...BRANDS]
+      .sort((a, b) => a.monthlyPriceRef - b.monthlyPriceRef)
+      .slice(0, 6)
+      .map((b) => ({
+        slug: b.slug,
+        name: `${b.nameZh} (${b.nameEn})`,
+        highlight: b.lineArchitecture,
+        metric: `¥${b.monthlyPriceRef}/月起`,
+        extra: b.monthlyTrafficDisplay,
+        url: b.registerUrl,
+      })),
+  },
+  {
+    id: 'iplc',
+    label: 'IPLC 线路',
+    note: '明确标注 IPLC 国际专线电路或 IPLC 组合专线的品牌',
+    items: BRANDS.filter((b) => b.lineArchitecture.includes('IPLC')).map((b) => ({
+      slug: b.slug,
+      name: `${b.nameZh} (${b.nameEn})`,
+      highlight: b.lineArchitecture,
+      metric: `¥${b.monthlyPriceRef}/月起`,
+      extra: `倍率：${b.multiplier}`,
+      url: b.registerUrl,
+    })),
+  },
+  {
+    id: 'iepl',
+    label: 'IEPL 线路',
+    note: '明确标注 IEPL 以太网专线或 IEPL 混合专线的品牌',
+    items: BRANDS.filter((b) => b.lineArchitecture.includes('IEPL')).map((b) => ({
+      slug: b.slug,
+      name: `${b.nameZh} (${b.nameEn})`,
+      highlight: b.lineArchitecture,
+      metric: `¥${b.monthlyPriceRef}/月起`,
+      extra: `参考码：${b.couponCode}`,
+      url: b.registerUrl,
+    })),
+  },
+  {
+    id: 'bgp',
+    label: 'BGP 线路',
+    note: '采用 BGP 三网优化中转或多地 BGP 接入结合专线的品牌',
+    items: BRANDS.filter((b) => b.lineArchitecture.includes('BGP')).map((b) => ({
+      slug: b.slug,
+      name: `${b.nameZh} (${b.nameEn})`,
+      highlight: b.lineArchitecture,
+      metric: `¥${b.monthlyPriceRef}/月起`,
+      extra: b.monthlyTrafficDisplay,
+      url: b.registerUrl,
+    })),
+  },
+  {
+    id: 'large-traffic',
+    label: '大流量套餐',
+    note: '提供 300GB–1200GB/月 或 600GB 一次性大流量档位的参考方案',
+    items: ALL_PLANS.filter((p) => (p.trafficGb ?? 0) >= 300)
+      .sort((a, b) => (b.trafficGb ?? 0) - (a.trafficGb ?? 0))
+      .slice(0, 6)
+      .map((p) => ({
+        slug: p.brandSlug,
+        name: `${p.brandNameZh} · ${p.name}`,
+        highlight: p.lineLabel,
+        metric: `¥${p.priceCny}`,
+        extra: p.trafficLabel,
+        url: BRANDS.find((b) => b.slug === p.brandSlug)?.registerUrl ?? '#',
+      })),
+  },
+  {
+    id: 'monthly',
+    label: '月付套餐',
+    note: '适合首次零压力月付试错的明确月付档位',
+    items: ALL_PLANS.filter((p) => p.cycle === 'monthly' && p.trafficGb)
+      .slice(0, 6)
+      .map((p) => ({
+        slug: p.brandSlug,
+        name: `${p.brandNameZh} · ${p.name}`,
+        highlight: p.lineLabel,
+        metric: `¥${p.priceCny}/月`,
+        extra: p.trafficLabel,
+        url: BRANDS.find((b) => b.slug === p.brandSlug)?.registerUrl ?? '#',
+      })),
+  },
+  {
+    id: 'annual',
+    label: '年付套餐',
+    note: '公开记录年付标价的套餐（含冲突标注，购买前以官网实时页为准）',
+    items: ALL_PLANS.filter((p) => p.cycle === 'annual').map((p) => {
+      const c = calcPlanCost(p);
+      return {
+        slug: p.brandSlug,
+        name: `${p.brandNameZh} · ${p.name}`,
+        highlight: p.trafficLabel,
+        metric: `¥${p.priceCny}/年`,
+        extra: c.monthlyAvg ? `折合 ¥${c.monthlyAvg.toFixed(2)}/月` : '流量待核验',
+        url: BRANDS.find((b) => b.slug === p.brandSlug)?.registerUrl ?? '#',
+      };
+    }),
+  },
+  {
+    id: 'onetime',
+    label: '一次性套餐',
+    note: '不按月清零的一次性总流量包（适合低频备用，不折算为月度重置流量）',
+    items: ALL_PLANS.filter((p) => p.cycle === 'onetime').map((p) => {
+      const c = calcPlanCost(p);
+      return {
+        slug: p.brandSlug,
+        name: `${p.brandNameZh} · ${p.name}`,
+        highlight: p.trafficLabel,
+        metric: `¥${p.priceCny}`,
+        extra: c.perGb ? `一次性约 ¥${c.perGb.toFixed(3)}/GB` : '待核验',
+        url: BRANDS.find((b) => b.slug === p.brandSlug)?.registerUrl ?? '#',
+      };
+    }),
+  },
+];
+---
+<div class="cat-rank-widget">
+  <div class="tab-bar" role="tablist" aria-label="VPN分类排行榜">
+    {categories.map((cat, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class:list={['tab-btn', { active: idx === 0 }]}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        data-cat-tab={cat.id}
+      >
+        {cat.label}
+      </button>
+    ))}
+  </div>
+
+  {categories.map((cat, idx) => (
+    <div data-cat-panel={cat.id} style={idx === 0 ? '' : 'display:none;'}>
+      <div class="soft-box-blue" style="margin-top:0;margin-bottom:14px;">
+        <strong>{cat.label}说明：</strong>{cat.note}
+      </div>
+      <div class="grid-3">
+        {cat.items.map((item, i) => (
+          <div class="card card-hover" style="padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <span class="badge badge-primary num">#{i + 1}</span>
+                <span class="num" style="font-weight:800;color:var(--primary-deep);font-size:15.5px;">{item.metric}</span>
+              </div>
+              <div style="font-weight:800;font-size:15px;color:var(--ink);margin-bottom:4px;">
+                <a href={`/brands/${item.slug}/`} style="color:var(--ink);">{item.name}</a>
+              </div>
+              <div style="font-size:13px;color:var(--ink-muted);">{item.highlight}</div>
+              <div style="font-size:12.5px;color:var(--ok);font-weight:700;margin-top:4px;">{item.extra}</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <a href={`/brands/${item.slug}/`} class="btn btn-soft btn-sm" style="flex:1;">档案</a>
+              <a href={item.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="flex:1;">官网 ↗</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('.cat-rank-widget').forEach((wrap) => {
+      if (wrap.dataset.init) return;
+      wrap.dataset.init = '1';
+      const tabs = wrap.querySelectorAll('[data-cat-tab]');
+      const panels = wrap.querySelectorAll('[data-cat-panel]');
+      tabs.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-cat-tab');
+          tabs.forEach((t) => {
+            const active = t === btn;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          panels.forEach((p) => {
+            p.style.display = p.getAttribute('data-cat-panel') === target ? '' : 'none';
+          });
+        });
+      });
+    });
+  })();
+</script>

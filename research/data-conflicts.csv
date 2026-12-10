@@ -1,0 +1,15 @@
+brand_id,brand_name,field,source_a_fanqiangjichang,source_b_jichangssr,status,resolution_note
+edgenova,边缘节点 EdgeNova,annual_price,¥89/年（流量以官网实时页为准）,¥98/年（45GB/月）,conflict,保留两种历史记录并标注冲突，待官网实时结算页核验，不合并计算
+edgenova,边缘节点 EdgeNova,onetime_plan,¥168 / 200GB（不限时）,¥100 / 100GB（永久不限时）,conflict,分别列为独立参考记录，不直接合并，标注待核验
+edgenova,边缘节点 EdgeNova,coupon_code,xk808（8折参考）,xk808（8折参考）,pending,两站一致但未经当前实时下单核验，标注参考优惠码（待核验）
+lightyear,光年梯 Lightyear,protocols,未完整列明全部协议,提及支持现代协议（VLESS/Trojan/Hysteria 2需核验）,pending,标注待核验，不作为已确认参数宣称
+speedworld,速界 SpeedWorld,monthly_starting_price,¥25/月（150GB），另备注历史活动起步 ¥15/月,¥25/月（150GB）,conflict,主价格以常规极速版 ¥25/月（150GB）展示，历史活动 ¥15/月单独备注不混用
+speedworld,速界 SpeedWorld,multiplier,以官网为准,以官网为准,pending,未确认具体节点倍率，标注待核验
+kuaili,快狸 KuaiLi,multiplier,以官网为准,以官网为准,pending,未确认具体节点倍率，标注待核验
+kosing,可信云 Kosing Cloud,multiplier,以官网为准,以官网为准,pending,未确认具体节点倍率，标注待核验
+yunjiexian,云界线 YunJieXian,monthly_price_and_traffic,原价 ¥22/月（流量以官网为准）,折后 ¥15.4/月（7折码 yjx888，原价 ¥22）,pending,以原价 ¥22/月为主展示并注明参考优惠码 yjx888，流量未确认故不计算每GB成本
+dalaoyun,大佬云 DaLaoYun,monthly_price_and_traffic,原价 ¥23/月（流量以官网为准）,折后 ¥16.1/月（7折码 dly88，原价 ¥23）,pending,以原价 ¥23/月为主展示并注明参考优惠码 dly88，流量未确认故不计算每GB成本
+huanqiuti,环球梯 HuanQiuTi,monthly_price_and_traffic,原价 ¥22/月（流量以官网为准）,折后 ¥15.4/月（7折码 HQ66，原价 ¥22）,pending,以原价 ¥22/月为主展示并注明参考优惠码 HQ66，流量未确认故不计算每GB成本
+shandianshu,闪电鼠 ShanDianShu,monthly_price_and_traffic,原价 ¥22/月（流量以官网为准）,折后 ¥15.4/月（7折码 sd88，原价 ¥22）,pending,以原价 ¥22/月为主展示并注明参考优惠码 sd88，流量未确认故不计算每GB成本
+liulianyun,榴莲云 LiuLianYun,line_and_entry_scheme,IPLC/IEPL组合专线；原价¥24/月,徽章标全线IPLC、简介标IPLC/IEPL组合；折后¥16.8/月,conflict,线路统一采用 IPLC/IEPL 组合专线；原始注册入口为 http://，2026-12-10 检测 https:// 返回 200，暂保留原始入口链接并记录核验备注
+shenxing,神行加速 ShenXing,monthly_price_and_traffic,原价 ¥23/月（流量以官网为准）,折后 ¥16.1/月（7折码 sx0077，原价 ¥23）,pending,以原价 ¥23/月为主展示并注明参考优惠码 sx0077，流量未确认故不计算每GB成本

@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+---
+<BaseLayout
+  title="服务条款｜VPNRank"
+  description="VPNRank（vpnrank.blog）服务条款与使用规范。"
+  canonicalPath="/terms/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '服务条款', href: '/terms/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="card prose" style="max-width:860px;">
+        <h1 style="margin-top:0;">服务条款</h1>
+        <p>更新日期：{SITE.updatedLabel}</p>
+        <p>访问和使用 VPNRank（<code>vpnrank.blog</code>）即表示您同意遵守以下条款：</p>
+        <ul>
+          <li><strong>信息参考性质</strong>：本站整理的品牌资料、参考价格、流量配额与优惠码均基于公开记录整理并标注核验状态，具体订购价格、流量与服务条款以各品牌实时结算页面为准。</li>
+          <li><strong>原创内容版权</strong>：本站原创文章、UI 设计、数据整理表格与品牌 Logo 矢量标识归 VPNRank 所有，未经授权不得批量镜像或整站抄袭。</li>
+          <li><strong>合法合规使用</strong>：读者在使用各类网络工具与客户端教程时，应自行遵守所在国家或地区的相关法律法规。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

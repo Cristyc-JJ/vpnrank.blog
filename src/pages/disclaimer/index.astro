@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/data/site';
+---
+<BaseLayout
+  title="免责声明｜VPNRank"
+  description="VPNRank（vpnrank.blog）免责声明：价格时效性、网络波动与消费风险提示。"
+  canonicalPath="/disclaimer/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '免责声明', href: '/disclaimer/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <div class="card prose" style="max-width:860px;">
+        <h1 style="margin-top:0;">免责声明</h1>
+        <p>更新日期：{SITE.updatedLabel}</p>
+        <ul>
+          <li><strong>价格与活动变动</strong>：网络服务的套餐定价、限时年付活动与优惠码可能随时调整。本站标注为“参考资料”“待核验”或“资料冲突”的条目，请务必在付款前于对应官网实时核实。</li>
+          <li><strong>网络环境差异</strong>：实际连接速度与延迟受本地宽带运营商（电信/联通/移动）、地域路由、晚高峰负载及终端配置影响，本站不对特定宽带环境下的个体测速表现作绝对承诺。</li>
+          <li><strong>理性消费提示</strong>：建议首次订购任何网络订阅服务均优先从低门槛月付套餐开始验证，切勿在未测试前一次性大额预付长周期套餐。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

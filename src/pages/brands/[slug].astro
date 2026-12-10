@@ -1,0 +1,226 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BrandLogo from '@/components/BrandLogo.astro';
+import ScoreBars from '@/components/ScoreBars.astro';
+import FAQAccordion from '@/components/FAQAccordion.astro';
+import SoftInfoBox from '@/components/SoftInfoBox.astro';
+import { BRANDS, STATUS_LABELS, calcPlanCost, getDataCompletenessAvg, type Brand } from '@/data/brands';
+import { getCollection } from 'astro:content';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: Brand;
+}
+
+const { brand } = Astro.props;
+const completeness = getDataCompletenessAvg(brand.dataMetrics);
+const relatedBrands = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 4);
+const relatedArticles = (await getCollection('articles'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const faqSchema =
+  brand.brandFaqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: brand.brandFaqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }
+    : undefined;
+---
+<BaseLayout
+  title={`${brand.nameZh} (${brand.nameEn}) 评测与套餐价格：${brand.lineArchitecture}、优惠码与资料核验｜VPNRank`}
+  description={`${brand.nameZh}（${brand.nameEn}）完整品牌档案：${brand.tagline}。提供公开参考套餐价格、每GB单价核算、线路架构、协议支持、参考优惠码 ${brand.couponCode} 与使用注意事项。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '12家品牌数据库', href: '/brands/' },
+    { name: `${brand.nameZh} ${brand.nameEn}`, href: `/brands/${brand.slug}/` },
+  ]}
+  jsonLd={faqSchema}
+>
+  <section class="section-sm">
+    <div class="container">
+      <!-- 顶部柔和品牌主卡 -->
+      <div class="featured-primary-card" style="margin-bottom:24px;">
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:260px;">
+            <BrandLogo src={brand.logo} nameZh={brand.nameZh} size="lg" />
+            <div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px;">
+                <span class="badge badge-primary num">编辑展示位 #{String(brand.order).padStart(2, '0')}</span>
+                <span class="badge badge-cyan">{brand.lineCategory}</span>
+                <span class={`badge badge-${brand.verificationStatus}`}>{STATUS_LABELS[brand.verificationStatus]}</span>
+                {brand.featuredBadge && <span class="badge badge-violet">{brand.featuredBadge}</span>}
+              </div>
+              <h1 style="margin:0;font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.25;">
+                {brand.nameZh} <span style="font-family:var(--font-num);font-size:20px;color:var(--ink-muted);font-weight:700;">{brand.nameEn}</span>
+              </h1>
+              <div style="font-size:14.5px;color:var(--ink-secondary);margin-top:4px;">{brand.tagline}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:230px;">
+            <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              前往 {brand.nameZh} 官网注册 ↗
+            </a>
+            <button type="button" class="coupon-btn" style="justify-content:center;padding:8px 14px;" data-copy-code={brand.couponCode}>
+              点击复制参考优惠码：{brand.couponCode}
+            </button>
+            <div style="font-size:11.5px;color:var(--ink-muted);text-align:center;">
+              核验日期：{brand.verifiedDate} · 资料完整度 {completeness}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {brand.conflictNotes && brand.conflictNotes.length > 0 && (
+        <SoftInfoBox tone="pink" title="⚠ 跨站资料冲突与核验提示">
+          <ul style="margin:0;padding-left:20px;">
+            {brand.conflictNotes.map((note) => <li>{note}</li>)}
+          </ul>
+        </SoftInfoBox>
+      )}
+
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="editorial-chapter" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:19px;font-weight:800;">品牌定位与线路参数</h2>
+          <p style="margin:0 0 14px;color:var(--ink-secondary);font-size:14.5px;">{brand.summary}</p>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--ink-secondary);">
+            <div><strong>品牌定位：</strong>{brand.positioning}</div>
+            <div><strong>线路架构：</strong>{brand.lineArchitecture}</div>
+            <div><strong>协议支持：</strong>{brand.protocols.join('、')}（{STATUS_LABELS[brand.protocolStatus]}）</div>
+            <div><strong>主要节点地区：</strong>{brand.regions.join('、')}</div>
+            <div><strong>流量倍率：</strong>{brand.multiplier}（{STATUS_LABELS[brand.multiplierStatus]}）</div>
+            <div><strong>设备限制：</strong>{brand.deviceLimit}</div>
+            <div><strong>优惠码说明：</strong>{brand.couponNote}</div>
+          </div>
+        </div>
+
+        <div class="editorial-chapter" style="margin-bottom:0;">
+          <h2 style="margin:0 0 12px;font-size:19px;font-weight:800;">价格概览与五维资料完整度</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13.5px;margin-bottom:16px;color:var(--ink-secondary);">
+            <div><strong>月付参考：</strong><span class="num" style="color:var(--primary-deep);font-weight:800;">{brand.monthlyPriceDisplay}</span></div>
+            <div><strong>月流量参考：</strong>{brand.monthlyTrafficDisplay}</div>
+            <div><strong>年付参考：</strong>{brand.annualPriceDisplay}</div>
+            <div><strong>一次性套餐：</strong>{brand.onetimeDisplay}</div>
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:6px;">
+            五维资料核验完整度（非客观测速评分）：
+          </div>
+          <ScoreBars metrics={brand.dataMetrics} />
+        </div>
+      </div>
+
+      <!-- 完整套餐表 -->
+      <section class="editorial-chapter">
+        <h2 class="section-title" style="margin-bottom:14px;">{brand.nameZh} 公开参考套餐与每 GB 成本</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>周期</th>
+                <th class="num">参考标价</th>
+                <th class="num">折合月均</th>
+                <th class="num">流量配额</th>
+                <th class="num">每GB成本</th>
+                <th>倍率</th>
+                <th>状态与备注</th>
+                <th>入口</th>
+              </tr>
+            </thead>
+            <tbody>
+              {brand.plans.map((p) => {
+                const cost = calcPlanCost(p);
+                return (
+                  <tr>
+                    <td style="font-weight:700;color:var(--ink);">{p.name}</td>
+                    <td><span class="badge badge-neutral">{p.cycleLabel}</span></td>
+                    <td class="num" style="font-weight:800;color:var(--primary-deep);">¥{p.priceCny}</td>
+                    <td class="num">{cost.monthlyAvg !== null ? `¥${cost.monthlyAvg.toFixed(2)}/月` : '—'}</td>
+                    <td class="num">{p.trafficLabel}</td>
+                    <td class="num">
+                      {cost.perGb !== null ? (
+                        <span style="font-weight:700;color:var(--ok);">¥{cost.perGb.toFixed(3)}/GB</span>
+                      ) : (
+                        <span style="color:var(--ink-muted);">—（待核验）</span>
+                      )}
+                    </td>
+                    <td>{p.multiplier}</td>
+                    <td>
+                      <span class={`badge badge-${p.status}`}>{STATUS_LABELS[p.status]}</span>
+                      {p.note && <div style="font-size:12px;color:var(--ink-muted);margin-top:3px;">{p.note}</div>}
+                    </td>
+                    <td>
+                      <a href={brand.registerUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">官网 ↗</a>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 适用场景与注意事项 -->
+      <div class="grid-2" style="margin-bottom:24px;">
+        <div class="soft-box-mint" style="margin:0;">
+          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;">✓ 适用使用场景</h2>
+          <ul style="margin:0;padding-left:20px;color:var(--ink-secondary);font-size:14px;">
+            {brand.scenarios.map((s) => <li style="margin-bottom:6px;">{s}</li>)}
+          </ul>
+        </div>
+        <div class="soft-box-pink" style="margin:0;">
+          <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;">⚠ 购买前核对事项</h2>
+          <ul style="margin:0;padding-left:20px;color:var(--ink-secondary);font-size:14px;">
+            {brand.cautions.map((c) => <li style="margin-bottom:6px;">{c}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <!-- 品牌专属 FAQ -->
+      {brand.brandFaqs.length > 0 && (
+        <section class="editorial-chapter">
+          <h2 class="section-title" style="margin-bottom:14px;">{brand.nameZh} 常见问题</h2>
+          <FAQAccordion items={brand.brandFaqs} />
+        </section>
+      )}
+
+      <!-- 相关教程与品牌 -->
+      <section class="editorial-chapter">
+        <h2 class="section-title" style="margin-bottom:14px;">相关选型教程与其他品牌对比</h2>
+        <div class="grid-3" style="margin-bottom:18px;">
+          {relatedArticles.map((a) => (
+            <a href={`/tutorials/${a.slug}/`} class="card card-hover" style="padding:16px;color:inherit;">
+              <span class="badge badge-primary" style="margin-bottom:6px;">{a.data.category}</span>
+              <div style="font-weight:800;font-size:15px;color:var(--ink);margin-bottom:4px;">{a.data.title}</div>
+              <div style="font-size:12.5px;color:var(--ink-muted);">阅读指南 →</div>
+            </a>
+          ))}
+        </div>
+        <div class="grid-4">
+          {relatedBrands.map((rb) => (
+            <a href={`/brands/${rb.slug}/`} class="card card-hover" style="padding:15px;color:inherit;display:flex;align-items:center;gap:10px;">
+              <BrandLogo src={rb.logo} nameZh={rb.nameZh} size="sm" />
+              <div>
+                <div style="font-weight:800;font-size:14.5px;color:var(--ink);">{rb.nameZh}</div>
+                <div style="font-size:12px;color:var(--ink-muted);">{rb.lineCategory} · ¥{rb.monthlyPriceRef}/月起</div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

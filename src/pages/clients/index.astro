@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQS } from '@/data/faqs';
+
+const clientFaqs = FAQS.filter((f) => f.category === 'Clash客户端');
+---
+<BaseLayout
+  title="VPN客户端指南：Clash Verge Rev、Mihomo、Shadowrocket、sing-box、v2rayN｜VPNRank"
+  description="全平台VPN代理客户端选型与配置教程，覆盖Windows、macOS、iOS与Android平台的Clash Verge Rev、Mihomo、Shadowrocket、sing-box、v2rayN及Stash。"
+  canonicalPath="/clients/"
+  breadcrumbs={[{ name: '首页', href: '/' }, { name: '客户端指南', href: '/clients/' }]}
+>
+  <section class="section-sm">
+    <div class="container">
+      <span class="badge badge-primary" style="margin-bottom:10px;">CLIENTS HUB · 全平台配置指南</span>
+      <h1 style="margin:0 0 12px;font-size:clamp(24px,3vw,34px);font-weight:800;">
+        主流 VPN 客户端选型与订阅配置指南
+      </h1>
+      <p style="margin:0 0 24px;color:var(--ink-secondary);max-width:860px;">
+        选择开源、持续维护的通用代理客户端，能让你自由导入不同 VPN 机场的标准订阅链接，无需安装来源不明的闭源安装包。
+      </p>
+
+      <div class="grid-3" style="margin-bottom:32px;">
+        {[
+          { name: 'Clash Verge Rev', os: 'Windows / macOS / Linux', core: 'Mihomo 内核', fit: '桌面端新手与办公主力首选，界面直观，支持一键导入与 TUN 模式。', href: '/tutorials/clash-verge-rev-guide/' },
+          { name: 'Mihomo (Clash.Meta)', os: '全平台内核', core: 'Mihomo Core', fit: '支持 VLESS REALITY、Hysteria 2 与精细规则分流，适合高阶定制。', href: '/tutorials/mihomo-rules-tun-guide/' },
+          { name: 'Shadowrocket (小火箭)', os: 'iOS / iPadOS', core: 'iOS 原生网络扩展', fit: '苹果移动设备装机率最高的通用客户端，支持主流全部协议与分流模块。', href: '/tutorials/shadowrocket-subscription-guide/' },
+          { name: 'sing-box', os: 'Win / Mac / iOS / Android', core: 'sing-box', fit: '高性能低内存新一代通用代理平台，完整支持现代加密协议。', href: '/tutorials/sing-box-client-guide/' },
+          { name: 'v2rayN', os: 'Windows', core: 'Xray / sing-box', fit: 'Windows 经典多内核管理器，适合同时管理多条节点与自定义路由。', href: '/tutorials/v2rayn-subscription-guide/' },
+          { name: 'Stash', os: 'iOS / macOS / tvOS', core: 'Clash 规则兼容', fit: '与 Clash YAML 配置文件高度兼容的苹果全生态客户端，适合跨端同步配置。', href: '/tutorials/iphone-vpn-client-setup/' },
+        ].map((c) => (
+          <article class="card card-hover" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <span class="badge badge-cyan">{c.os}</span>
+                <span class="badge badge-neutral">{c.core}</span>
+              </div>
+              <h2 style="margin:0 0 6px;font-size:18px;font-weight:800;">{c.name}</h2>
+              <p style="margin:0;font-size:13.5px;color:var(--ink-secondary);">{c.fit}</p>
+            </div>
+            <a href={c.href} class="btn btn-soft btn-sm">查看详细配置教程 →</a>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="section-title" style="margin-bottom:14px;">客户端配置常见问题</h2>
+      <div class="faq-list">
+        {clientFaqs.map((f, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>{f.question}</summary>
+            <div class="faq-answer">{f.answer}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

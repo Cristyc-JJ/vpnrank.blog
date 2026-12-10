@@ -1,0 +1,22 @@
+---
+interface Props {
+  src: string;
+  nameZh: string;
+  size?: 'sm' | 'md' | 'lg';
+}
+const { src, nameZh, size = 'md' } = Astro.props;
+const sizeClass = size === 'sm' ? 'brand-avatar brand-avatar-sm' : size === 'lg' ? 'brand-avatar brand-avatar-lg' : 'brand-avatar';
+const initials = nameZh.slice(0, 2);
+---
+<div class={sizeClass}>
+  <img
+    src={src}
+    alt={`${nameZh} 官方品牌 Logo`}
+    width={size === 'lg' ? 60 : size === 'sm' ? 32 : 44}
+    height={size === 'lg' ? 60 : size === 'sm' ? 32 : 44}
+    loading="lazy"
+    decoding="async"
+    onerror={`this.style.display='none';this.nextElementSibling.style.display='inline';`}
+  />
+  <span class="brand-avatar-fallback" style="display:none;" aria-hidden="true">{initials}</span>
+</div>
