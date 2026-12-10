@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vpnrank.blog/sitemap-index.xml
+Sitemap: https://vpnrank.blog/sitemap.xml
