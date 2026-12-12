@@ -453,7 +453,7 @@ export const BRANDS: Brand[] = [
     nameZh: '光年梯',
     nameEn: 'Lightyear',
     logo: '/images/brands/lightyear.webp',
-    registerUrl: 'https://Rumors.gntaff.com/#/?code=5bgItxnH',
+    registerUrl: 'https://gnt001.gntvipaff.cc/#/?code=5bgItxnH',
     featuredTier: 'secondary',
     featuredBadge: '重点推荐 #03',
     tagline: '全程 IPLC 物理专线 · 可选 ¥680 独享专线 · 年付 ¥89 起',
